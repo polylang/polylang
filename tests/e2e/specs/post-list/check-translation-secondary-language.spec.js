@@ -102,11 +102,13 @@ test.describe( 'Check Post language', { tag: [ '@pre-release' ] }, async () => {
 		).toBeVisible();
 
 		// No duplicate created
-		const href = await page.getByRole('link', { name: ' Edit the translation in Français' }).getAttribute( 'href');
-		expect(href).toMatch(
+		const href = await page
+			.getByRole( 'link', { name: ' Edit the translation in Français' } )
+			.getAttribute( 'href' );
+		expect( href ).toMatch(
 			new RegExp(
 				`/wp-admin/post\\.php\\?post=${ frenchPost.id }&action=edit`
-		))
-		} );
-
+			)
+		);
+	} );
 } );
