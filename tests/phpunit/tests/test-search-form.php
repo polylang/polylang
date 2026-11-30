@@ -35,6 +35,9 @@ class Search_Form_Test extends PLL_UnitTestCase {
 
 		$this->frontend = new PLL_Frontend( $this->links_model );
 		$this->frontend->init();
+
+		// Block rendering enqueues scripts that translate options through pll__().
+		require_once POLYLANG_DIR . '/src/api.php'; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.NotAbsolutePath
 	}
 
 	public function test_admin_bar_search_form() {
@@ -132,5 +135,64 @@ class Search_Form_Test extends PLL_UnitTestCase {
 		$form = '<form action=http://example.org method=get><input type=submit value=Search /></form>';
 		$form = apply_filters( 'get_search_form', $form );
 		$this->assertEquals( '<form action="http://example.org/fr/" method=get><input type=submit value=Search /></form>', $form );
+	}
+
+	/**
+	 * A class (or any other attribute value) that contains the text "action=" must stay inside that attribute.
+	 *
+	 * @ticket #3219
+	 * @see https://github.com/polylang/polylang-pro/issues/3219
+	 */
+	public function test_search_form_does_not_rewrite_action_text_inside_attributes() {
+		$this->frontend->curlang = self::$model->get_language( 'fr' );
+
+		$class = 'x action=yy tabindex=0 autofocus onfocus=alert(1)';
+		$form  = '<form role="search" method="get" action="http://example.org/" class="' . $class . '"></form>';
+		$form  = apply_filters( 'get_search_form', $form );
+
+		$processor = new WP_HTML_Tag_Processor( $form );
+		$this->assertTrue( $processor->next_tag( 'form' ) );
+		$this->assertSame( 'http://example.org/fr/', $processor->get_attribute( 'action' ) );
+		$this->assertSame( $class, $processor->get_attribute( 'class' ) );
+		$this->assertNull( $processor->get_attribute( 'onfocus' ) );
+		$this->assertNull( $processor->get_attribute( 'autofocus' ) );
+		$this->assertNull( $processor->get_attribute( 'tabindex' ) );
+		// The inserted action URL must not close the class attribute.
+		$this->assertDoesNotMatchRegularExpression( '/class="[^"]*action="/', $form );
+	}
+
+	/**
+	 * Contributor-stored Search block class names are escaped by core, then printed on the form.
+	 * Rewriting that text as if it were the action attribute injects attributes such as onfocus.
+	 *
+	 * @ticket #3219
+	 * @see https://github.com/polylang/polylang-pro/issues/3219
+	 */
+	public function test_search_block_classname_does_not_inject_form_attributes() {
+		$this->frontend->curlang = self::$model->get_language( 'fr' );
+
+		$class = 'x action=yy tabindex=0 autofocus onfocus=alert(1)';
+		$html  = do_blocks(
+			'<!-- wp:search ' . wp_json_encode(
+				array(
+					'label'      => 'Search',
+					'buttonText' => 'Search',
+					'tagName'    => 'form',
+					'className'  => $class,
+				)
+			) . ' /-->'
+		);
+
+		$processor = new WP_HTML_Tag_Processor( $html );
+		$this->assertTrue( $processor->next_tag( 'form' ) );
+		// Core prints the class on the form when tagName is form. This fails if that markup changes and the test no longer reaches the bug.
+		$this->assertStringContainsString( 'action=yy', (string) $processor->get_attribute( 'class' ) );
+		$this->assertStringContainsString( 'onfocus=alert(1)', (string) $processor->get_attribute( 'class' ) );
+
+		$this->assertSame( 'http://example.org/fr/', $processor->get_attribute( 'action' ) );
+		$this->assertNull( $processor->get_attribute( 'onfocus' ) );
+		$this->assertNull( $processor->get_attribute( 'autofocus' ) );
+		$this->assertNull( $processor->get_attribute( 'tabindex' ) );
+		$this->assertDoesNotMatchRegularExpression( '/class="[^"]*action="/', $html );
 	}
 }

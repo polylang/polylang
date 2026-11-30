@@ -68,18 +68,19 @@ class PLL_Frontend_Filters_Search {
 		}
 
 		if ( $this->links_model->using_permalinks ) {
-			// Take care to modify only the url in the <form> tag.
-			preg_match( '#<form.+?>#s', $form, $matches );
-			$old = reset( $matches );
-			if ( empty( $old ) ) {
+			/*
+			 * Replace only the form's action attribute.
+			 * Attribute values that contain the text "action=" (for example a block class name) must stay inside that attribute.
+			 */
+			$processor = new WP_HTML_Tag_Processor( $form );
+
+			if ( ! $processor->next_tag( array( 'tag_name' => 'form' ) ) ) {
 				return $form;
 			}
-			// Replace action attribute (a text with no space and no closing tag within double quotes or simple quotes or without quotes).
-			$new = preg_replace( '#\saction=("[^"\r\n]+"|\'[^\'\r\n]+\'|[^\'"][^>\s]+)#', ' action="' . esc_url( $this->curlang->get_search_url() ) . '"', $old );
-			if ( empty( $new ) ) {
-				return $form;
-			}
-			$form = str_replace( $old, $new, $form );
+
+			$processor->set_attribute( 'action', $this->curlang->get_search_url() );
+
+			return $processor->get_updated_html();
 		} else {
 			$form = str_replace( '</form>', '<input type="hidden" name="lang" value="' . esc_attr( $this->curlang->slug ) . '" /></form>', $form );
 		}
