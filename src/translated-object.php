@@ -59,6 +59,7 @@ abstract class PLL_Translated_Object extends PLL_Translatable_Object {
 				'rewrite'               => false,
 				'_pll'                  => true,
 				'update_count_callback' => '_update_generic_term_count', // Count *all* objects to correctly detect unused terms.
+				'capabilities'          => $this->get_taxonomy_capabilities(),
 			)
 		);
 

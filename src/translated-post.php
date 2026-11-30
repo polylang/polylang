@@ -88,6 +88,7 @@ class PLL_Translated_Post extends PLL_Translated_Object implements PLL_Translata
 				'query_var'          => 'lang', // See `add_language_taxonomy_query_var()`.
 				'rewrite'            => false, // Rewrite rules are added through filters when needed.
 				'_pll'               => true, // Polylang taxonomy.
+				'capabilities'       => $this->get_taxonomy_capabilities(),
 			)
 		);
 
