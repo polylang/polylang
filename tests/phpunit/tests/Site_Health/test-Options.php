@@ -7,14 +7,14 @@ use WP_Syntex\Polylang\Options\Options;
 
 class Options_Test extends TestCase {
 
-	public function set_up() {
-		parent::set_up();
-
+	public function tear_down() {
 		remove_filter( 'pll_get_post_types', '__return_empty_array' );
 		remove_filter( 'pll_get_taxonomies', '__return_empty_array' );
 
 		_unregister_post_type( 'trcpt' );
 		unregister_taxonomy( 'trtax' );
+
+		parent::tear_down();
 	}
 
 	public function test_info_options_section_structure() {
