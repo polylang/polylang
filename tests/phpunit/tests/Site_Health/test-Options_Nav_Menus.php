@@ -23,8 +23,6 @@ class Options_Nav_Menus_Test extends TestCase {
 	}
 
 	public function tear_down() {
-		unset( $GLOBALS['polylang'] );
-
 		remove_theme_mod( 'nav_menu_locations' );
 
 		if ( empty( $this->registered_nav_menus ) ) {
