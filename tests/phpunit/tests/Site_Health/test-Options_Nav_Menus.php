@@ -23,8 +23,6 @@ class Options_Nav_Menus_Test extends TestCase {
 	}
 
 	public function tear_down() {
-		remove_theme_mod( 'nav_menu_locations' );
-
 		if ( empty( $this->registered_nav_menus ) ) {
 			unset( $GLOBALS['_wp_registered_nav_menus'] ); // `unset` after `global` only drops the local alias.
 		} else {
