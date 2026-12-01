@@ -2,16 +2,16 @@
 
 namespace WP_Syntex\Polylang\Tests\Site_Health;
 
-use ReflectionClass;
-use ReflectionProperty;
-use WP_Debug_Data;
 use WP_Error;
 use PLL_Admin;
+use WP_Debug_Data;
+use ReflectionClass;
 use PLL_UnitTestCase;
+use ReflectionProperty;
 use PLL_UnitTest_Factory;
 use PLL_Admin_Site_Health;
-use WP_Syntex\Polylang\Options\Abstract_Option;
 use WP_Syntex\Polylang\Options\Options;
+use WP_Syntex\Polylang\Options\Abstract_Option;
 
 abstract class TestCase extends PLL_UnitTestCase {
 
