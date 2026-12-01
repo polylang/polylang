@@ -57,8 +57,8 @@ class Options_Test extends TestCase {
 		register_post_type( 'trcpt' ); // phpcs:ignore WordPress.NamingConventions.ValidPostTypeSlug
 		register_taxonomy( 'trtax', 'post' ); // phpcs:ignore WordPress.NamingConventions.ValidTaxonomySlug
 
-		$this->pll_admin->options['post_types'] = array( 'trcpt' );
-		$this->pll_admin->options['taxonomies'] = array( 'trtax' );
+		$this->pll_admin->options->set( 'post_types', array( 'trcpt' ) );
+		$this->pll_admin->options->set( 'taxonomies', array( 'trtax' ) );
 		$this->pll_admin->model->cache->clean( 'post_types' );
 		$this->pll_admin->model->cache->clean( 'taxonomies' );
 

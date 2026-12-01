@@ -5,10 +5,13 @@ namespace WP_Syntex\Polylang\Tests\Site_Health;
 class Options_Domains_Test extends TestCase {
 
 	public function test_domains_omitted_when_language_is_not_set_from_domains() {
-		$this->pll_admin->options['force_lang'] = 1;
-		$this->pll_admin->options['domains']   = array(
-			'en' => 'https://example.com',
-			'fr' => 'https://fr.example.com',
+		$this->pll_admin->options->set( 'force_lang', 1 );
+		$this->pll_admin->options->set(
+			'domains',
+			array(
+				'en' => 'https://example.com',
+				'fr' => 'https://fr.example.com',
+			)
 		);
 
 		$fields = $this->get_pll_options_fields();
@@ -17,7 +20,7 @@ class Options_Domains_Test extends TestCase {
 	}
 
 	public function test_domains_omitted_when_language_is_set_from_domains_and_value_empty() {
-		$this->pll_admin->options['force_lang'] = 3;
+		$this->pll_admin->options->set( 'force_lang', 3 );
 		$this->pll_admin->options->reset( 'domains' );
 
 		$fields = $this->get_pll_options_fields();
@@ -31,8 +34,8 @@ class Options_Domains_Test extends TestCase {
 			'fr' => 'https://fr.example.com',
 		);
 
-		$this->pll_admin->options['force_lang'] = 3;
-		$this->pll_admin->options['domains']   = $domains;
+		$this->pll_admin->options->set( 'force_lang', 3 );
+		$this->pll_admin->options->set( 'domains', $domains );
 
 		$fields = $this->get_pll_options_fields();
 

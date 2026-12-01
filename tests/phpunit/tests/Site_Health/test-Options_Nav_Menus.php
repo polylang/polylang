@@ -39,12 +39,15 @@ class Options_Nav_Menus_Test extends TestCase {
 	}
 
 	public function test_nav_menus_omitted_when_current_theme_empty() {
-		$this->pll_admin->options['nav_menus'] = array(
-			'other-theme' => array(
-				'primary' => array(
-					'en' => 1,
+		$this->pll_admin->options->set(
+			'nav_menus',
+			array(
+				'other-theme' => array(
+					'primary' => array(
+						'en' => 1,
+					),
 				),
-			),
+			)
 		);
 
 		$fields = $this->get_pll_options_fields();
@@ -57,10 +60,13 @@ class Options_Nav_Menus_Test extends TestCase {
 		$locations        = array_keys( get_registered_nav_menus() );
 		$primary_location = reset( $locations );
 
-		$this->pll_admin->options['nav_menus'] = array(
-			$theme => array(
-				$primary_location => array(),
-			),
+		$this->pll_admin->options->set(
+			'nav_menus',
+			array(
+				$theme => array(
+					$primary_location => array(),
+				),
+			)
 		);
 
 		$fields = $this->get_pll_options_fields();
@@ -85,10 +91,13 @@ class Options_Nav_Menus_Test extends TestCase {
 			'fr' => (int) $menu_fr,
 		);
 
-		$this->pll_admin->options['nav_menus'] = array(
-			$theme => array(
-				$primary_location => $lang_map,
-			),
+		$this->pll_admin->options->set(
+			'nav_menus',
+			array(
+				$theme => array(
+					$primary_location => $lang_map,
+				),
+			)
 		);
 
 		$expected = sprintf(
@@ -118,11 +127,14 @@ class Options_Nav_Menus_Test extends TestCase {
 
 		$lang_map = array( 'en' => (int) $menu_en );
 
-		$this->pll_admin->options['nav_menus'] = array(
-			$theme => array(
-				$primary_location   => array(),
-				$secondary_location => $lang_map,
-			),
+		$this->pll_admin->options->set(
+			'nav_menus',
+			array(
+				$theme => array(
+					$primary_location   => array(),
+					$secondary_location => $lang_map,
+				),
+			)
 		);
 
 		$expected = sprintf(

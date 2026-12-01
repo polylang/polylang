@@ -5,7 +5,7 @@ namespace WP_Syntex\Polylang\Tests\Site_Health;
 class Options_Strings_Test extends TestCase {
 
 	public function test_default_lang_shown() {
-		$this->pll_admin->options['default_lang'] = 'en';
+		$this->pll_admin->options->set( 'default_lang', 'en' );
 
 		$fields = $this->get_pll_options_fields();
 
@@ -53,7 +53,7 @@ class Options_Strings_Test extends TestCase {
 	}
 
 	public function test_previous_version_shown() {
-		$this->pll_admin->options['previous_version'] = '3.7.0';
+		$this->pll_admin->options->set( 'previous_version', '3.7.0' );
 
 		$fields = $this->get_pll_options_fields();
 

@@ -6,7 +6,7 @@ class Options_Force_Lang_Test extends TestCase {
 
 	public function test_force_lang_from_content() {
 		$this->enable_language_from_content();
-		$this->pll_admin->options['force_lang'] = 0;
+		$this->pll_admin->options->set( 'force_lang', 0 );
 
 		$fields = $this->get_pll_options_fields();
 
@@ -19,7 +19,7 @@ class Options_Force_Lang_Test extends TestCase {
 	}
 
 	public function test_force_lang_from_directory() {
-		$this->pll_admin->options['force_lang'] = 1;
+		$this->pll_admin->options->set( 'force_lang', 1 );
 
 		$fields = $this->get_pll_options_fields();
 
@@ -32,7 +32,7 @@ class Options_Force_Lang_Test extends TestCase {
 	}
 
 	public function test_force_lang_from_subdomain() {
-		$this->pll_admin->options['force_lang'] = 2;
+		$this->pll_admin->options->set( 'force_lang', 2 );
 
 		$fields = $this->get_pll_options_fields();
 
@@ -45,7 +45,7 @@ class Options_Force_Lang_Test extends TestCase {
 	}
 
 	public function test_force_lang_from_domains() {
-		$this->pll_admin->options['force_lang'] = 3;
+		$this->pll_admin->options->set( 'force_lang', 3 );
 
 		$fields = $this->get_pll_options_fields();
 

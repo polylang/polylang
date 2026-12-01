@@ -13,7 +13,7 @@ class Options_Booleans_Test extends TestCase {
 	 * @return void
 	 */
 	public function test_hide_default( bool $stored, string $expected_value ) {
-		$this->pll_admin->options['hide_default'] = $stored;
+		$this->pll_admin->options->set( 'hide_default', $stored );
 
 		$fields = $this->get_pll_options_fields();
 
@@ -29,7 +29,7 @@ class Options_Booleans_Test extends TestCase {
 	 * @return void
 	 */
 	public function test_rewrite( bool $stored, string $expected_value ) {
-		$this->pll_admin->options['rewrite'] = $stored;
+		$this->pll_admin->options->set( 'rewrite', $stored );
 
 		$fields = $this->get_pll_options_fields();
 
@@ -45,7 +45,7 @@ class Options_Booleans_Test extends TestCase {
 	 * @return void
 	 */
 	public function test_redirect_lang( bool $stored, string $expected_value ) {
-		$this->pll_admin->options['redirect_lang'] = $stored;
+		$this->pll_admin->options->set( 'redirect_lang', $stored );
 
 		$fields = $this->get_pll_options_fields();
 
@@ -61,7 +61,7 @@ class Options_Booleans_Test extends TestCase {
 	 * @return void
 	 */
 	public function test_browser( bool $stored, string $expected_value ) {
-		$this->pll_admin->options['browser'] = $stored;
+		$this->pll_admin->options->set( 'browser', $stored );
 
 		$fields = $this->get_pll_options_fields();
 
@@ -77,7 +77,7 @@ class Options_Booleans_Test extends TestCase {
 	 * @return void
 	 */
 	public function test_media_support( bool $stored, string $expected_value ) {
-		$this->pll_admin->options['media_support'] = $stored;
+		$this->pll_admin->options->set( 'media_support', $stored );
 
 		$fields = $this->get_pll_options_fields();
 

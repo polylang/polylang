@@ -18,7 +18,7 @@ class Options_Sync_Test extends TestCase {
 	}
 
 	public function test_sync_lists_selected_keys() {
-		$this->pll_admin->options['sync'] = array( 'taxonomies', 'post_meta' );
+		$this->pll_admin->options->set( 'sync', array( 'taxonomies', 'post_meta' ) );
 
 		$fields = $this->get_pll_options_fields();
 
