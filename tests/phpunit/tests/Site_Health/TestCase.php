@@ -5,15 +5,14 @@ namespace WP_Syntex\Polylang\Tests\Site_Health;
 use WP_Error;
 use PLL_Admin;
 use WP_Debug_Data;
-use ReflectionClass;
 use PLL_UnitTestCase;
-use ReflectionProperty;
 use PLL_UnitTest_Factory;
 use PLL_Admin_Site_Health;
-use WP_Syntex\Polylang\Options\Options;
+use WP_Syntex\Polylang_Phpunit\TestCaseTrait;
 use WP_Syntex\Polylang\Options\Abstract_Option;
 
 abstract class TestCase extends PLL_UnitTestCase {
+	use TestCaseTrait;
 
 	/**
 	 * @var PLL_Admin_Site_Health
@@ -164,23 +163,15 @@ abstract class TestCase extends PLL_UnitTestCase {
 	 * @return void
 	 */
 	protected function set_option_value_via_reflection( string $key, $value ): void {
-		$options    = $this->pll_admin->model->options;
-		$reflection = new ReflectionClass( Options::class );
-		$property   = $reflection->getProperty( 'options' );
-
-		version_compare( PHP_VERSION, '8.1', '<' ) && $property->setAccessible( true );
+		$options = $this->pll_admin->model->options;
+		/** @var array $all_options */
+		$all_options = self::getPropertyValue( $options, 'options' );
 
 		$blog_id = get_current_blog_id();
-		/** @var array $all_options */
-		$all_options = $property->getValue( $options );
 
 		$this->assertArrayHasKey( $key, $all_options[ $blog_id ], "Option \"$key\" should be registered." );
 		$this->assertInstanceOf( Abstract_Option::class, $all_options[ $blog_id ][ $key ] );
 
-		$value_reflection = new ReflectionProperty( Abstract_Option::class, 'value' );
-
-		version_compare( PHP_VERSION, '8.1', '<' ) && $value_reflection->setAccessible( true );
-
-		$value_reflection->setValue( $all_options[ $blog_id ][ $key ], $value );
+		self::setPropertyValue( $all_options[ $blog_id ][ $key ], 'value', $value );
 	}
 }

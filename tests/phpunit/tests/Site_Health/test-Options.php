@@ -2,9 +2,6 @@
 
 namespace WP_Syntex\Polylang\Tests\Site_Health;
 
-use ReflectionClass;
-use WP_Syntex\Polylang\Options\Options;
-
 class Options_Test extends TestCase {
 
 	public function tear_down() {
@@ -87,21 +84,21 @@ class Options_Test extends TestCase {
 	}
 
 	public function test_unregistered_raw_option_is_skipped() {
-		$options    = $this->pll_admin->model->options;
-		$reflection = new ReflectionClass( Options::class );
-		$property   = $reflection->getProperty( 'options' );
-
-		version_compare( PHP_VERSION, '8.1', '<' ) && $property->setAccessible( true );
+		$options = $this->pll_admin->model->options;
+		/** @var array $all_options */
+		$all_options = self::getPropertyValue( $options, 'options' );
 
 		$blog_id = get_current_blog_id();
-		/** @var array $all_options */
-		$all_options = $property->getValue( $options );
-
 		$all_options[ $blog_id ]['uninstall'] = 1;
-		$property->setValue( $options, $all_options );
+		self::setPropertyValue( $options, 'options', $all_options );
 
-		$fields = $this->get_pll_options_fields();
+		try {
+			$fields = $this->get_pll_options_fields();
 
-		$this->assertArrayNotHasKey( 'uninstall', $fields, 'Raw non-option values should not appear in site health.' );
+			$this->assertArrayNotHasKey( 'uninstall', $fields, 'Raw non-option values should not appear in site health.' );
+		} finally {
+			unset( $all_options[ $blog_id ]['uninstall'] );
+			self::setPropertyValue( $options, 'options', $all_options );
+		}
 	}
 }
