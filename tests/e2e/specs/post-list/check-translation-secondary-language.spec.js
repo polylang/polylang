@@ -66,12 +66,8 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 			.getByRole( 'textbox', { name: 'Add title' } )
 			.fill( 'My FR Post' );
 
-		await page.evaluate( () => {
-			return window.wp.data.dispatch( 'core/editor' ).savePost();
-		} );
-
-		const frenchPost = await page.evaluate( () => {
-			return window.wp.data.select( 'core/editor' ).getCurrentPost();
+		await page.evaluate( async () => {
+			await window.wp.data.dispatch( 'core/editor' ).savePost();
 		} );
 
 		// The French post is correctly linked to the English post
@@ -79,8 +75,14 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 			'An English Post'
 		);
 
-		// Check the slug is correctly calculated
-		await expect( page.getByText( 'my-fr-post', { exact: true } ).nth( 1 ) );
+		const frenchPost = await page.evaluate( () => {
+			return window.wp.data.select( 'core/editor' ).getCurrentPost();
+		} );
+
+		// Slug in document settings (not getCurrentPost().slug on drafts).
+		await expect(
+			page.getByRole( 'button', { name: 'Change link: my-fr-post' } )
+		).toBeVisible();
 
 		// No content is “orphaned” after the translation is created. The English and French posts are properly linked via the translation.
 		await admin.visitAdminPage( 'edit.php' );
@@ -177,8 +179,8 @@ test.describe( 'Check Post language on Classic Editor', { tag: [ '@pre-release' 
 			'An English Post'
 		);
 
-		// Check the slug is correctly calculated
-		await expect( page.getByText( 'my-fr-post', { exact: true } ).nth( 1 ) );
+		// Slug appears twice in the classic permalink UI; either match is fine.
+		await expect( page.getByText( 'my-fr-post', { exact: true } ).first() ).toBeVisible();
 
 		// No content is “orphaned” after the translation is created. The English and French posts are properly linked via the translation.
 		await admin.visitAdminPage( 'edit.php' );
