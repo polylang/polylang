@@ -8,7 +8,7 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 	/**
 	 * Before all tests:
 	 *     - Create en_US and fr_FR languages.
-	 *     - Create an English and a French post. Not translated to each other.
+	 *     - Create an English.
 	 */
 	test.beforeAll( async ( { requestUtils } ) => {
 		await createLanguage( requestUtils, 'en_US' );
@@ -51,9 +51,10 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 		await page.getByRole( 'link', { name: 'Add a translation in Français' } ).click();
 
 		await page.waitForURL(
-			new RegExp(
-				`/wp-admin/post-new\\.php\\?post_type=post&from_post=${ englishPost.id }&new_lang=fr&_wpnonce=\\w+`
-			)
+			/\/wp-admin\/post-new\.php\?post_type=post&from_post=\d+&new_lang=fr&_wpnonce=\w+/
+		);
+		expect( new URL( page.url() ).searchParams.get( 'from_post' ) ).toBe(
+			String( englishPost.id )
 		);
 
 		// Verify that the language of this new post is indeed FR: FR should be selected in the pll_post_lang_choice field of the language metabox
@@ -95,9 +96,7 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 				name: ' Edit the translation in Français',
 			} )
 			.getAttribute( 'href' );
-		expect( href ).toMatch(
-			new RegExp( `/wp-admin/post\\.php\\?post=${ frenchPost.id }&action=edit` )
-		);
+		expect( href ).toContain( `/wp-admin/post.php?post=${ frenchPost.id }&action=edit` );
 	} );
 } );
 
@@ -106,7 +105,7 @@ test.describe( 'Check Post language on Classic Editor', { tag: [ '@pre-release' 
 	/**
 	 * Before all tests:
 	 *     - Create en_US and fr_FR languages.
-	 *     - Create an English and a French post. Not translated to each other.
+	 *     - Create an English.
 	 */
 	test.beforeAll( async ( { requestUtils } ) => {
 		await requestUtils.activatePlugin( 'force-classic-editor' );
@@ -151,9 +150,10 @@ test.describe( 'Check Post language on Classic Editor', { tag: [ '@pre-release' 
 		await page.getByRole( 'link', { name: 'Add a translation in Français' } ).click();
 
 		await page.waitForURL(
-			new RegExp(
-				`/wp-admin/post-new\\.php\\?post_type=post&from_post=${ englishPost.id }&new_lang=fr&_wpnonce=\\w+`
-			)
+			/\/wp-admin\/post-new\.php\?post_type=post&from_post=\d+&new_lang=fr&_wpnonce=\w+/
+		);
+		expect( new URL( page.url() ).searchParams.get( 'from_post' ) ).toBe(
+			String( englishPost.id )
 		);
 
 		// Verify that the language of this new post is indeed FR: FR should be selected in the pll_post_lang_choice field of the language metabox
@@ -187,8 +187,6 @@ test.describe( 'Check Post language on Classic Editor', { tag: [ '@pre-release' 
 				name: ' Edit the translation in Français',
 			} )
 			.getAttribute( 'href' );
-		expect( href ).toMatch(
-			new RegExp( `/wp-admin/post\\.php\\?post=${ frenchPostId }&action=edit` )
-		);
+		expect( href ).toContain( `/wp-admin/post.php?post=${ frenchPostId }&action=edit` );
 	} );
 } );
