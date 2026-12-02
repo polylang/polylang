@@ -80,9 +80,7 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 		} );
 
 		// Slug in document settings (not getCurrentPost().slug on drafts).
-		await expect(
-			page.getByRole( 'button', { name: 'Change link: my-fr-post' } )
-		).toBeVisible();
+		await expect( page.getByRole( 'button', { name: 'Change link: my-fr-post' } ) ).toBeVisible();
 
 		// No content is “orphaned” after the translation is created. The English and French posts are properly linked via the translation.
 		await admin.visitAdminPage( 'edit.php' );
