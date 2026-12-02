@@ -159,10 +159,17 @@ test.describe( 'Check Post language on Classic Editor', { tag: [ '@pre-release' 
 		// Verify that the language of this new post is indeed FR: FR should be selected in the pll_post_lang_choice field of the language metabox
 		await expect( page.getByRole( 'combobox', { name: 'Language' } ) ).toHaveValue( 'fr' );
 
-		await page.getByRole( 'textbox', { name: 'Add title' } ).fill( 'My FR Post' );
+		const titleField = page.getByRole( 'textbox', { name: 'Add title' } );
+		await titleField.fill( 'My FR Post' );
+		await titleField.blur();
 
-		await page.getByRole( 'button', { name: 'Publish', exact: true } ).click();
-		await page.waitForURL( /\/wp-admin\/post\.php\?post=\d+&action=edit.*/ );
+		const publishButton = page.getByRole( 'button', { name: 'Publish', exact: true } );
+		await expect( publishButton ).toBeEnabled();
+		// Classic editor keeps nudging the publish box (autosave / permalink UI) — avoid endless “stable” waits.
+		await Promise.all( [
+			page.waitForURL( /\/wp-admin\/post\.php\?post=\d+&action=edit.*/ ),
+			publishButton.click( { force: true } ),
+		] );
 
 		const frenchPostId = Number( new URL( page.url() ).searchParams.get( 'post' ) );
 		// The French post is correctly linked to the English post
