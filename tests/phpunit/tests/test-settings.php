@@ -130,22 +130,18 @@ class Settings_Test extends PLL_UnitTestCase {
 
 		PLL_Admin_Strings::register_string( 'Test', 'Some string' );
 
-		$_GET['page'] = 'mlang_strings';
-		$_POST = array(
-			'pll_action' => 'string-translation',
-			'_wpnonce_string-translation' => wp_create_nonce( 'string-translation' ),
-			'submit' => 'Save changes',
-			'translation' => array(
-				'fr' => array(
-					md5( 'Some string' ) => 'The translation',
+		$this->submit_string_translation_form(
+			array(
+				'pll_action'                  => 'string-translation',
+				'_wpnonce_string-translation' => wp_create_nonce( 'string-translation' ),
+				'submit'                      => 'Save changes',
+				'translation'                 => array(
+					'fr' => array(
+						md5( 'Some string' ) => 'The translation',
+					),
 				),
-			),
+			)
 		);
-
-		$_REQUEST = array_merge( $_GET, $_POST );
-
-		$links_model = self::$model->get_links_model();
-		$this->assert_redirect( array( new PLL_Settings( $links_model ), 'languages_page' ) );
 
 		$mo = new PLL_MO();
 		$mo->import_from_db( $lang );
@@ -160,23 +156,19 @@ class Settings_Test extends PLL_UnitTestCase {
 
 		PLL_Admin_Strings::register_string( 'Test', 'Some string' );
 
-		$_GET['page'] = 'mlang_strings';
-		$_POST = array(
-			'pll_action' => 'string-translation',
-			'_wpnonce_string-translation' => wp_create_nonce( 'string-translation' ),
-			'submit' => 'Save changes',
-			'translation' => array(
-				'fr' => array(
-					md5( 'Some string' ) => 'The translation',
-					md5( 'Toto' ) => 'Toto translation',
+		$this->submit_string_translation_form(
+			array(
+				'pll_action'                  => 'string-translation',
+				'_wpnonce_string-translation' => wp_create_nonce( 'string-translation' ),
+				'submit'                      => 'Save changes',
+				'translation'                 => array(
+					'fr' => array(
+						md5( 'Some string' ) => 'The translation',
+						md5( 'Toto' )        => 'Toto translation',
+					),
 				),
-			),
+			)
 		);
-
-		$_REQUEST = array_merge( $_GET, $_POST );
-
-		$links_model = self::$model->get_links_model();
-		$this->assert_redirect( array( new PLL_Settings( $links_model ), 'languages_page' ) );
 
 		$mo = new PLL_MO();
 		$mo->import_from_db( $lang );
@@ -190,5 +182,34 @@ class Settings_Test extends PLL_UnitTestCase {
 			$mo->translate_if_any( 'Toto' ),
 			'A translation submitted for a removed source string should not be saved.'
 		);
+
+		$stored_strings = get_term_meta( $lang->term_id, '_pll_strings_translations', true );
+		if ( is_array( $stored_strings ) ) {
+			foreach ( $stored_strings as $pair ) {
+				if ( ! isset( $pair[0] ) ) {
+					continue;
+				}
+				$this->assertNotSame(
+					'Toto',
+					wp_unslash( $pair[0] ),
+					'A stale source string must not be persisted in term meta.'
+				);
+			}
+		}
+	}
+
+	/**
+	 * Submits the string translation form and expects a redirect from languages_page().
+	 *
+	 * @param array $post POST data (pll_action, nonce, translation, etc.).
+	 * @return void
+	 */
+	private function submit_string_translation_form( array $post ) {
+		$_GET['page'] = 'mlang_strings';
+		$_POST        = $post;
+		$_REQUEST     = array_merge( $_GET, $_POST );
+
+		$links_model = self::$model->get_links_model();
+		$this->assert_redirect( array( new PLL_Settings( $links_model ), 'languages_page' ) );
 	}
 }
