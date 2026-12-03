@@ -1,6 +1,6 @@
 ---
 description: Polylang JavaScript packages and block sources
-globs: js/**/*.{js,jsx,scss}
+globs: js/**/*.js, js/**/*.jsx, js/**/*.scss
 alwaysApply: false
 ---
 
