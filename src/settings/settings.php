@@ -260,17 +260,17 @@ class PLL_Settings extends PLL_Admin_Base {
 	 * @return void
 	 */
 	private function download_wordpress_language_packs( PLL_Language $language ): void {
-		// Invalidate update transients so the next WordPress.org check includes this locale.
-		wp_clean_themes_cache();
-		wp_clean_plugins_cache();
+		if ( 'en_US' === $language->locale ) {
+			return;
+		}
 
 		if ( ! current_user_can( 'install_languages' ) ) {
 			return;
 		}
 
-		if ( 'en_US' === $language->locale ) {
-			return;
-		}
+		// Invalidate update transients so the next WordPress.org check includes this locale.
+		wp_clean_themes_cache();
+		wp_clean_plugins_cache();
 
 		require_once ABSPATH . 'wp-admin/includes/translation-install.php';
 		$available_translations = wp_get_available_translations();
