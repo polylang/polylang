@@ -184,17 +184,18 @@ class Settings_Test extends PLL_UnitTestCase {
 		);
 
 		$stored_strings = get_term_meta( $lang->term_id, '_pll_strings_translations', true );
-		if ( is_array( $stored_strings ) ) {
-			foreach ( $stored_strings as $pair ) {
-				if ( ! isset( $pair[0] ) ) {
-					continue;
-				}
-				$this->assertNotSame(
-					'Toto',
-					wp_unslash( $pair[0] ),
-					'A stale source string must not be persisted in term meta.'
-				);
+		$this->assertIsArray( $stored_strings, 'String translations should be stored as an array in term meta.' );
+		$this->assertNotEmpty( $stored_strings, 'At least one string translation should be persisted after save.' );
+
+		foreach ( $stored_strings as $pair ) {
+			if ( ! isset( $pair[0] ) ) {
+				continue;
 			}
+			$this->assertNotSame(
+				'Toto',
+				wp_unslash( $pair[0] ),
+				'A stale source string must not be persisted in term meta.'
+			);
 		}
 	}
 
