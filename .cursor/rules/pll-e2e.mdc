@@ -1,6 +1,6 @@
 ---
 description: Polylang Playwright conventions
-globs: tests/e2e/**/*.{js,mjs,cjs}
+globs: tests/e2e/**/*.js, tests/e2e/**/*.mjs, tests/e2e/**/*.cjs
 alwaysApply: false
 ---
 
