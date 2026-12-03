@@ -7,6 +7,8 @@ class Options_Test extends TestCase {
 	public function tear_down() {
 		remove_filter( 'pll_get_post_types', '__return_empty_array' );
 		remove_filter( 'pll_get_taxonomies', '__return_empty_array' );
+		$this->pll_admin->model->cache->clean( 'post_types' );
+		$this->pll_admin->model->cache->clean( 'taxonomies' );
 
 		_unregister_post_type( 'trcpt' );
 		unregister_taxonomy( 'trtax' );
