@@ -86,7 +86,7 @@ class PLL_Links_Directory_Rules {
 				}
 
 				if ( $this->options->get( 'hide_default' ) ) {
-					$new_rules[ $key ] = str_replace( '?', sprintf( '?lang=%s&', $this->options->get( 'default_lang' ), $rule ) );
+					$new_rules[ $key ] = str_replace( '?', sprintf( '?lang=%s&', $this->options->get( 'default_lang' ) ), $rule );
 				}
 
 				// NO unmodified rules.
