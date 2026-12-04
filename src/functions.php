@@ -34,7 +34,9 @@ function pll_is_cache_active() {
  */
 function pll_get_requested_url() {
 	if ( isset( $_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'] ) ) {
-		return set_url_scheme( sanitize_url( wp_unslash( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] ) ) );
+		// Security: prevent encoding bypass in `esc_url()`.
+		$requested_uri = str_replace( array( '[', ']' ), array( '%5B', '%5D' ), $_SERVER['REQUEST_URI'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		return set_url_scheme( sanitize_url( wp_unslash( 'http://' . $_SERVER['HTTP_HOST'] . $requested_uri ) ) );
 	}
 
 	/** @var string */
