@@ -1,0 +1,1 @@
+Fix fatal error when saving translations of deleted or modified source strings. #3217 - PR#2060
