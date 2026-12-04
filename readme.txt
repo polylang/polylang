@@ -3,9 +3,9 @@ Contributors: Chouby, manooweb, raaaahman, marianne38, sebastienserre, greglone,
 Donate link: https://polylang.pro
 Tags: multilingual, translate, translation, language, localization
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.9.2
+Stable tag: 3.9.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -103,6 +103,18 @@ Wherever third party code has been used, credit has been given in the code’s c
 
 == Changelog ==
 
+= 3.9.3 (2026-12-08) =
+
+* Security: Fix shortcode injection in language switcher. Reported by Santh via Patchstack.
+* Security: Fix a stored XSS in the search block exploitable by a contributor. Reported by Santh via Patchstack.
+* Security: Fix a broken access control allowing a contributor to create broken languages. Reported by dzaku via Patchstack.
+* Add compatibility with WordPress 7.2 #3207, #3208
+* Pro: Fix login redirect for deactivated languages when using multiple domains #3201
+* Pro: Fix plugin sidebar in block editor for WP 6.8 and WP 6.9 #3211
+* Pro: Fix machine translated strings registered through WPML API not saved #3229
+* Fix flags incorrectly displayed for some themes in Safari #2048
+* Fix fatal error when saving translations of deleted or modified source strings #2060
+
 = 3.9.2 (2026-11-09) =
 
 * Security: Fix exposure of some private posts metadata to non-authorized users. Reported by Oly Hossen via Patchstack.
@@ -138,117 +150,5 @@ Wherever third party code has been used, credit has been given in the code’s c
 * Add views for languages in the posts list table #1899
 * Fix the synchronization of meta values when updating a meta with multiple values #1826
 * Fix orphan translation group after the language of a term is changed #2015
-
-= 3.8.11 (2026-10-12) =
-
-* Security: Fix deserialization of untrusted data. Reported by Ananda Dhakal (Patchstack).
-
-= 3.8.10 (2026-09-28) =
-
-* Security: Fix XSS in block attribute. Reported by Intrudify via Patchstack.
-
-= 3.8.9 (2026-09-08) =
-
-* Fix wrong redirect on home when the URL includes a query var #1998
-
-= 3.8.8 (2026-09-07) =
-
-* Security: Fix exposure of some draft posts metadata to non-authorized users. Reported by Ananda Dhakal (Patchstack).
-* Pro: Allow plugins requiring Polylang to be installed when Polylang Pro is active #3051 #3116
-* Pro: Fix warning `WP_Post conversion to int` with WooCommerce #3101
-* Pro: Fix creation of translation in block editor for WP < 6.7 #3105
-* Fix duplicated posts page #1992
-
-= 3.8.7 (2026-08-17) =
-
-* Pro: Add the translation of new blocks introduced by WP 7.1 #3048
-* Fix quick edit parent page dropdown for hierarchical custom post types #1947
-* Fix wp-editor script enqueued together with the new widgets editor #1968
-
-= 3.8.6 (2026-07-20) =
-
-* Pro: Security: Ensure the user has the required capability for ACF fields when switching language in the editor #3029
-* Security: Fix exposure of some private posts metadata to non-authorized users. Reported by Ananda Dhakal (Patchstack).
-* Security: Fix server side default language encoding for the block editor
-* Fix 404 for post type or taxonomy sitemap when its name ends with a language code #1909
-
-= 3.8.5 (2026-06-16) =
-
-* Pro: Fix language switcher block error in Widget screen #1905
-* Pro: Fix "edit" button wrongly disabled in the languages sidebar in the block editor #3011
-* Fix edited images files deleted when deleting the first media translation #1887
-* Fix error in AJAX context when the parameter `lang` is passed a locale instead of a language code #1896
-
-= 3.8.4 (2026-05-18) =
-
-* Security: Fix an XSS in the multilingual biography
-* Pro: Fix draft post translations not shown in the languages sidebar in the block editor #3006
-* Pro: Fix compatibility with libxml 2.15.1 #2920
-* Pro: Fix Allowed memory size exhausted with Divi 5 #3008
-* Improve accessibility of the multilingual biography on user profile page #1869
-* Prevent using unsupported block fields in wpml-config.xml #1868
-
-= 3.8.3 (2026-04-27) =
-
-* Pro: Improve performance of the languages sidebar in the block editor #2989
-* Pro: Fix impossibility to add more than one translation at once from the block editor sidebar #2985
-* Pro: Fix HTML entities displayed in translation inputs in the block editor sidebar #2984
-* Pro: Fix error when editing a pattern from the post editor #2990
-* Pro: Fix sync icon incorrectly shown as active on new posts #2995
-* Pro: Fix `pll_sync_post` REST API field returning an empty array instead of an empty object #2995
-* Pro: Fix ACF fields in a repeater nested in a flexible content overwritten with wrong values #2975
-* Fix language switcher block error in Widget screen #1856
-* Fix PHP warning in site health #1862
-* Fix wrong cookie sent in some cases #1863
-* Fix error with WordPress Importer when the imported file has synchronized posts #1853
-
-= 3.8.2 (2026-04-07) =
-
-* Pro: Fix refresh issues in block editor languages panel #2965
-* Pro: Fix error when unlinking 2 translations in block editor #2970
-* Pro: Fix fatal error when a repeater is previously created in ACF Pro but ACF is active #2972
-* Fix settings redirect in Playground #1840
-* Fix possible fatal error when the default language has been corrupted in DB #1843
-
-= 3.8.1 (2026-03-19) =
-
-* Fix fatal error when the cache is suspended #1837 #1839
-
-= 3.8 (2026-03-17) =
-
-* Requires PHP 7.4 and WP 6.5 as minimum version
-* Pro: Use autonomous updater #2475
-* Pro: Add capabilities allowing to control permissions per language
-* Pro: Add capabilities to control access to languages and strings translations
-* Pro: Allow to manage languages and settings with WP CLI #2653
-* Pro: Add smart duplication in site editor #2559
-* Pro: Add support for DeepL glossaries #2687
-* Pro: Add locale fallback support to machine translation #2685
-* Pro: Add Support encoding for block attributes in wpml-config.xml #1683, #2660
-* Pro: Improve extensibility of the block editor languages panel #2553
-* Pro: Add support for new blocks introduced in WP 7.0 #2933 #2941
-* Pro: Hide language selector on inner blocks in Widget Block Editor #2900
-* Pro: Fix page template not copied when creating a new page translation in the block editor #2581
-* Pro: Fix SVG icons lost when using machine translation
-* Pro: Fix a performance issue with the translation of ACF labels #2670
-* Pro: Fix product status wrongly modified when updating a product with the REST API #2540
-* Pro: Fix inactive languages not displayed when they should in REST API #2791
-* Pro: Fix translation of ACF repeaters with pagination #2674
-* Pro: Fix ACF's layout fields instructions #2889
-* Pro: Fix ACF's taxonomy fields not synchronized #2948
-* Pro: Fix event dates of The Events Calendar not duplicated #2894
-* Add language switcher block and navigation language switcher block #1811
-* Add support for multiple encodings in wpml-config.xml #1679, #2655
-* Enforce transients in DB and in object cache are synchronized #1653, #2598
-* Enforce passing all translations when saving the translations of a post or term #1690
-* Hide the admin language filter when editing posts #1698
-* Improve performance by preventing DB queries to fetch the language terms #1650
-* Fix edge cases where the translation group could be corrupted #1690
-* Fix a fatal error on multisite when saving a post after having switched to a site without Polylang #1700
-* Fix a fatal error when translating a custom table #1730
-* Fix warning when requesting a non-existing language #1665
-* Fix strings translations import with WP Importer #1637
-* Fix edge cases leading to wrong languages order #1777
-* Fix a fatal error with the plugin Groups #1834
 
 See [changelog.txt](https://plugins.svn.wordpress.org/polylang/trunk/changelog.txt) for older changelog
