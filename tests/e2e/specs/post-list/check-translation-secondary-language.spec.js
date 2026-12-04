@@ -8,7 +8,7 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 	/**
 	 * Before all tests:
 	 *     - Create en_US and fr_FR languages.
-	 *     - Create an English.
+	 *     - Create an English post.
 	 */
 	test.beforeAll( async ( { requestUtils } ) => {
 		await createLanguage( requestUtils, 'en_US' );
@@ -105,7 +105,7 @@ test.describe( 'Check Post language on Classic Editor', { tag: [ '@pre-release' 
 	/**
 	 * Before all tests:
 	 *     - Create en_US and fr_FR languages.
-	 *     - Create an English.
+	 *     - Create an English post.
 	 */
 	test.beforeAll( async ( { requestUtils } ) => {
 		await requestUtils.activatePlugin( 'force-classic-editor' );
