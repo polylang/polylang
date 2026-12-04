@@ -18,13 +18,6 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 	protected $home_relative;
 
 	/**
-	 * Temporarily stores the post type contained in the current post type archive rule.
-	 *
-	 * @var false|string
-	 */
-	protected $archive_post_type = false;
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 1.2
@@ -177,25 +170,15 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 	 * @return string[] Modified rewrite rules.
 	 */
 	public function rewrite_rules( $rules ) {
-		if ( ! $this->model->has_languages() ) {
+		global $wp_rewrite;
 
+		if ( ! $this->model->has_languages() ) {
 			return $rules;
 		}
 
-		global $wp_rewrite;
-
-		$languages = $this->model->get_languages_list( array( 'fields' => 'slug' ) );
-
-		if ( $this->options['hide_default'] ) {
-			$languages = array_diff( $languages, array( $this->options['default_lang'] ) );
-		}
-
-		if ( ! empty( $languages ) ) {
-			$slug = $wp_rewrite->root . ( $this->options['rewrite'] ? '' : 'language/' ) . '(' . implode( '|', $languages ) . ')/';
-		}
-
-		$filter   = str_replace( '_rewrite_rules', '', (string) current_filter() );
-		$newrules = array();
+		$slugs_pattern = $this->get_language_slugs_pattern();
+		$filter        = str_replace( '_rewrite_rules', '', (string) current_filter() );
+		$new_rules     = array();
 
 		foreach ( $rules as $key => $rule ) {
 			if ( ! is_string( $rule ) || ! is_string( $key ) ) {
@@ -203,140 +186,16 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 				continue;
 			}
 
-			// Special case for translated post types and taxonomies to allow canonical redirection.
-			if ( $this->options['force_lang'] && in_array( $filter, array_merge( $this->model->get_translated_post_types(), $this->model->get_translated_taxonomies() ) ) ) {
-
-				/**
-				 * Filters the rewrite rules to modify.
-				 *
-				 * @since 1.9.1
-				 *
-				 * @param bool        $modify  Whether to modify or not the rule, defaults to true.
-				 * @param array       $rule    Original rewrite rule.
-				 * @param string      $filter  Current set of rules being modified.
-				 * @param string|bool $archive Custom post post type archive name or false if it is not a cpt archive.
-				 */
-				if ( isset( $slug ) && apply_filters( 'pll_modify_rewrite_rule', true, array( $key => $rule ), $filter, false ) ) {
-					$newrules[ $slug . str_replace( $wp_rewrite->root, '', ltrim( $key, '^' ) ) ] = str_replace(
-						array( '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '[1]', '?' ),
-						array( '[9]', '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '?lang=$matches[1]&' ),
-						$rule
-					); // Should be enough!
-				}
-
-				$newrules[ $key ] = $rule;
-			}
-
-			// Rewrite rules filtered by language.
-			elseif ( $this->should_add_rules_by_language( $filter, $rule ) ) {
-
-				/** This filter is documented in src/links-directory.php */
-				if ( apply_filters( 'pll_modify_rewrite_rule', true, array( $key => $rule ), $filter, $this->archive_post_type ) ) {
-					if ( isset( $slug ) ) {
-						$newrules[ $slug . str_replace( $wp_rewrite->root, '', ltrim( $key, '^' ) ) ] = str_replace(
-							array( '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '[1]', '?' ),
-							array( '[9]', '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '?lang=$matches[1]&' ),
-							$rule
-						); // Should be enough!
-					}
-
-					if ( $this->options['hide_default'] ) {
-						$newrules[ $key ] = str_replace( '?', '?lang=' . $this->options['default_lang'] . '&', $rule );
-					}
-				} else {
-					$newrules[ $key ] = $rule;
-				}
-			}
-
-			// Unmodified rules.
-			else {
-				$newrules[ $key ] = $rule;
-			}
+			$rules_inst = new PLL_Links_Directory_Rules( $this->model, $filter, $this->always_rewrite, $slugs_pattern );
+			$new_rules  = $rules_inst->maybe_add_rules( $new_rules, $key, $rule );
 		}
 
 		// The home rewrite rule.
-		if ( 'root' == $filter && isset( $slug ) ) {
-			$newrules[ $slug . '?$' ] = $wp_rewrite->index . '?lang=$matches[1]';
+		if ( 'root' == $filter && ! empty( $slugs_pattern ) ) {
+			$new_rules[ $slugs_pattern . '?$' ] = $wp_rewrite->index . '?lang=$matches[1]';
 		}
 
-		return $newrules;
-	}
-
-	/**
-	 * Tells if Polylang should add rewrite rules to filter by language.
-	 *
-	 * @since 4.0
-	 *
-	 * @param string $filter Name of the current filter (or the beginning of it).
-	 * @param string $rule   Rewrite rule.
-	 * @return bool
-	 */
-	protected function should_add_rules_by_language( string $filter, string $rule ): bool {
-		$this->archive_post_type = false;
-
-		if ( 'rewrite_rules_array' !== $filter && $this->options['force_lang'] ) {
-			return true;
-		}
-
-		if ( in_array( $filter, $this->always_rewrite, true ) ) {
-			return true;
-		}
-
-		if ( in_array( $filter, $this->model->get_filtered_taxonomies(), true ) ) {
-			return true;
-		}
-
-		return $this->is_custom_post_type_from_archive_rule( $rule );
-	}
-
-	/**
-	 * Tells if the given rule corresponds to a custom post type archive page.
-	 * Note: `$this->archive_post_type` must be set to `false` beforehand.
-	 *
-	 * @since 4.0
-	 *
-	 * @param string $rule Rewrite rule.
-	 * @return bool
-	 */
-	protected function is_custom_post_type_from_archive_rule( string $rule ): bool {
-		/*
-		 * `name=` means it's not an archive page.
-		 * `random=1` means it's a "random" page, which has already beel processed in the filter `random_rewrite_rules`.
-		 */
-		if ( function_exists( 'wp_is_random_content_redirect_enabled' ) && wp_is_random_content_redirect_enabled() ) { /** Backward compatibility with WP < 7.2. */
-			$pattern = '/[\?&](name=|random=1)/';
-		} else {
-			$pattern = '/[\?&]name=/';
-		}
-
-		if ( preg_match( $pattern, $rule ) ) {
-			return false;
-		}
-
-		$post_types = array_intersect( $this->model->get_translated_post_types(), get_post_types( array( '_builtin' => false ) ) );
-
-		if ( empty( $post_types ) ) {
-			return false;
-		}
-
-		/*
-		 * Matches:
-		 * - index.php?foo=1&post_type=book&bar=1
-		 * - index.php?foo=1&post_type=book
-		 * - index.php?post_type=book&bar=1
-		 * - index.php?post_type=book
-		 * Does not match (`book` is in the list, `book_foo` starts with `book` but is not in the list):
-		 * - index.php?foo_post_type=book
-		 * - index.php?post_type=book_foo
-		 */
-		$pattern = sprintf( '/[\?&]post_type=(%s)(&|$)/', implode( '|', $post_types ) );
-
-		if ( ! preg_match( $pattern, $rule, $matches ) ) {
-			return false;
-		}
-
-		$this->archive_post_type = $matches[1];
-		return true;
+		return $new_rules;
 	}
 
 	/**
@@ -372,5 +231,34 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 		}
 
 		return $filters;
+	}
+
+	/**
+	 * Returns the pattern that matches the language slugs.
+	 *
+	 * @since 3.9.4
+	 *
+	 * @return string
+	 */
+	protected function get_language_slugs_pattern(): string {
+		global $wp_rewrite;
+
+		$languages = $this->model->get_languages_list( array( 'fields' => 'slug' ) );
+
+		if ( $this->options->get( 'hide_default' ) ) {
+			$languages = array_diff( $languages, array( $this->options->get( 'default_lang' ) ) );
+		}
+
+		if ( empty( $languages ) ) {
+			return '';
+		}
+
+		$pattern = $wp_rewrite->root;
+
+		if ( ! $this->options->get( 'rewrite' ) ) {
+			$pattern .= 'language/';
+		}
+
+		return $pattern . '(' . implode( '|', $languages ) . ')/';
 	}
 }
