@@ -1,5 +1,6 @@
 <?php
 
+use WP_Syntex\Polylang\Blocks\Language_Switcher\Standard;
 use WP_Syntex\Polylang\Widgets\Languages;
 
 class Widget_Languages_Test extends PLL_UnitTestCase {
@@ -47,12 +48,20 @@ class Widget_Languages_Test extends PLL_UnitTestCase {
 		// Cleanup: the widget must be registered after its settings are stored in the DB.
 		// See also `clean_up_global_scope()`.
 		unregister_widget( Languages::class );
+		unregister_widget( 'polylang/language-switcher' );
 
 		$this->pll_options = $this->create_options(
 			array(
 				'default_lang' => 'en',
 			)
 		);
+	}
+
+	public function tear_down() {
+		unregister_widget( Languages::class );
+		unregister_widget( 'polylang/language-switcher' );
+
+		parent::tear_down();
 	}
 
 	/**
@@ -228,6 +237,75 @@ class Widget_Languages_Test extends PLL_UnitTestCase {
 
 		$settings = get_legacy_widget_block_editor_settings();
 		$this->assertContains( 'polylang', $settings['widgetTypesToHideFromLegacyWidgetBlock'] );
+	}
+
+	/**
+	 * @testWith ["http://example.org/author/admin/?ref=[audio/RAWBYTEsrc=http://example.org/wp-content/uploads/poc.mp3]"]
+	 *           ["http://example.org/search/[audio/RAWBYTEsrc=http://example.org/wp-content/uploads/poc.mp3]"]
+	 *
+	 * @ticket 3220
+	 * @see https://github.com/polylang/polylang-pro/issues/3220
+	 *
+	 * @param string $url The url to test.
+	 * @return void
+	 */
+	public function test_block_widget_on_archive_page_should_encode_brackets( string $url ): void {
+		global $wp_rewrite;
+
+		// Set the permalink structure.
+		$wp_rewrite->init();
+		$wp_rewrite->extra_rules_top = array();
+		$wp_rewrite->set_permalink_structure( '/%postname%/' );
+
+		// Set the content of the block.
+		$widget_id      = 18;
+		$widgets_option = array(
+			$widget_id     => array(
+				'content' => '<!-- wp:polylang/language-switcher {"className":"plltest-block-widget"} /-->',
+			),
+			'_multiwidget' => 1,
+		);
+		update_option( 'widget_block', $widgets_option );
+
+		// Init.
+		$polylang = $this->init_frontend();
+
+		// Register sidebar, block, and the widget to the sidebar.
+		$this->register_sidebar();
+		wp_assign_widget_to_sidebar( "block-{$widget_id}", self::SIDEBAR_ID );
+
+		register_widget( WP_Widget_Block::class );
+		( new Standard\Block( $polylang ) )->init();
+
+		// Force displaying the archive URL in the switcher (no need to create posts then).
+		add_action( 'pll_hide_archive_translation_url', '__return_false' );
+
+		// Go to an archive page with a forged URL.
+		$this->go_to( str_replace( 'RAWBYTE', "\xc2\xa0", $url ) );
+		do_action( 'init' ); // To register the block and trigger `widgets_init`.
+
+		ob_start();
+		dynamic_sidebar();
+		$widgets = ob_get_clean();
+
+		$processor = new WP_HTML_Tag_Processor( $widgets );
+		$hrefs     = array();
+
+		while ( $processor->next_tag( 'A' ) ) {
+			$href = $processor->get_attribute( 'href' );
+			$this->assertIsString( $href );
+			$hrefs[] = $href;
+		}
+
+		$this->assertCount( 2, $hrefs, 'The switcher should be displayed with 2 links.' );
+
+		foreach ( $hrefs as $href ) {
+			$this->assertStringContainsString( '%5B', $href );
+			$this->assertStringContainsString( '%5D', $href );
+			$this->assertStringNotContainsString( '[', $href );
+			$this->assertStringNotContainsString( ']', $href );
+			$this->assertStringNotContainsString( 'wp-audio-shortcode', $href, 'The brackets should be escaped in the URLs, preventing displaying a shortcode.' );
+		}
 	}
 
 	/**
