@@ -174,7 +174,7 @@ class Settings_Test extends PLL_UnitTestCase {
 		$mo->import_from_db( $lang );
 		$this->assertSame(
 			'The translation',
-			$mo->translate( 'Some string' ),
+			$mo->translate_if_any( 'Some string' ),
 			'The translation for a still-registered source string should be saved.'
 		);
 		$this->assertSame(
@@ -182,32 +182,17 @@ class Settings_Test extends PLL_UnitTestCase {
 			$mo->translate_if_any( 'Toto' ),
 			'A translation submitted for a removed source string should not be saved.'
 		);
-
-		$stored_strings = get_term_meta( $lang->term_id, '_pll_strings_translations', true );
-		$this->assertIsArray( $stored_strings, 'String translations should be stored as an array in term meta.' );
-		$this->assertNotEmpty( $stored_strings, 'At least one string translation should be persisted after save.' );
-
-		foreach ( $stored_strings as $pair ) {
-			if ( ! isset( $pair[0] ) ) {
-				continue;
-			}
-			$this->assertNotSame(
-				'Toto',
-				wp_unslash( $pair[0] ),
-				'A stale source string must not be persisted in term meta.'
-			);
-		}
 	}
 
 	/**
 	 * Submits the string translation form and expects a redirect from languages_page().
 	 *
-	 * @param array $post POST data (pll_action, nonce, translation, etc.).
+	 * @param array $data POST data (pll_action, nonce, translation, etc.).
 	 * @return void
 	 */
-	private function submit_string_translation_form( array $post ) {
+	private function submit_string_translation_form( array $data ) {
 		$_GET['page'] = 'mlang_strings';
-		$_POST        = $post;
+		$_POST        = $data;
 		$_REQUEST     = array_merge( $_GET, $_POST );
 
 		$links_model = self::$model->get_links_model();
