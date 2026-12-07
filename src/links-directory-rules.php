@@ -53,8 +53,8 @@ class PLL_Links_Directory_Rules {
 	 * @param string[]  $always_rewrite The name of the rewrite rules to always modify.
 	 * @param string    $slugs_pattern  Pattern matching the language slugs.
 	 */
-	public function __construct( PLL_Model &$model, string $filter, array $always_rewrite, string $slugs_pattern ) {
-		$this->model          = &$model;
+	public function __construct( PLL_Model $model, string $filter, array $always_rewrite, string $slugs_pattern ) {
+		$this->model          = $model;
 		$this->options        = $model->options;
 		$this->filter         = $filter;
 		$this->always_rewrite = $always_rewrite;
