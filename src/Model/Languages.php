@@ -184,8 +184,11 @@ class Languages {
 	 */
 	public function add( $args ) {
 		$args['rtl']        = $args['rtl'] ?? $args['is_rtl'] ?? null;
-		$args['flag']       = $args['flag'] ?? $args['flag_code'] ?? null;
 		$args['term_group'] = $args['term_group'] ?? 0;
+
+		if ( empty( $args['flag'] ) && ! empty( $args['flag_code'] ) ) {
+			$args['flag'] = $args['flag_code'];
+		}
 
 		if ( ! empty( $args['locale'] ) && ( ! isset( $args['name'] ) || ! isset( $args['slug'] ) ) ) {
 			$languages = include POLYLANG_DIR . '/src/settings/languages.php';

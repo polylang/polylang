@@ -44,12 +44,6 @@ parameters:
 			count: 1
 			path: src/frontend/frontend.php
 
-		# Ignored because PHPStan is confused about the objects and method names (classes with same method names).
-		-
-			message: "#^Parameter \\#1 \\$callback of function call_user_func_array expects callable\\(\\): mixed, array\\{.+\\} given\\.$#"
-			count: 1
-			path: src/model.php
-
 		# Ignored because the cache is initialized in the constructor.
 		-
 			message: "#^Static property PLL_MO\\:\\:\\$cache \\(PLL_Cache\\<array\\>\\) in empty\\(\\) is not falsy\\.$#"
@@ -87,6 +81,12 @@ parameters:
 			message: "#^Parameter \\#3 \\$id_base of function is_active_widget expects string\\|false, mixed given\\.$#"
 			count: 1
 			path: src/Widgets/Languages.php
+
+		# Ignored because `$this->curlang` cannot be empty here.
+		-
+			message: "#^Parameter \\#3 \\$lang of method PLL_Translated_Term::get_by\\(\\) expects PLL_Language, PLL_Language\\|null given\\.$#"
+			count: 3
+			path: src/frontend/frontend-auto-translate.php
 
 		# Ignored globally
 		-
