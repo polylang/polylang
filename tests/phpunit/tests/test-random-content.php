@@ -25,8 +25,7 @@ class Random_Test extends PLL_UnitTestCase {
 
 		parent::wpSetUpBeforeClass( $factory );
 
-		self::create_language( 'en_US' );
-		self::create_language( 'fr_FR' );
+		$factory->language->create_many( 2 );
 
 		self::require_api();
 
