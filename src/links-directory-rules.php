@@ -27,8 +27,6 @@ class PLL_Links_Directory_Rules {
 	private string $filter;
 
 	/**
-	 * The name of the rewrite rules to always modify.
-	 *
 	 * @var string[]
 	 */
 	private array $always_rewrite;
