@@ -6,7 +6,7 @@
 use WP_Syntex\Polylang\Options\Options;
 
 /**
- * Applies modifications du the given rules.
+ * Applies modifications to the given rules.
  *
  * @since 3.9.4
  */
@@ -89,7 +89,7 @@ class PLL_Links_Directory_Rules {
 					$new_rules[ $key ] = str_replace( '?', sprintf( '?lang=%s&', $this->options->get( 'default_lang' ) ), $rule );
 				}
 
-				// NO unmodified rules.
+				// No unmodified rules.
 				return $new_rules;
 			}
 		}
@@ -146,7 +146,7 @@ class PLL_Links_Directory_Rules {
 	private function is_custom_post_type_from_archive_rule( string $rule ): bool {
 		/*
 		 * `name=` means it's not an archive page.
-		 * `random=1` means it's a "random" page, which has already beel processed in the filter `random_rewrite_rules`.
+		 * `random=1` means it's a "random" page, which has already been processed in the filter `random_rewrite_rules`.
 		 */
 		if ( function_exists( 'wp_is_random_content_redirect_enabled' ) && wp_is_random_content_redirect_enabled() ) { /** Backward compatibility with WP < 7.2. */
 			$pattern = '/[\?&](name=|random=1)/';
