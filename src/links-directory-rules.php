@@ -81,13 +81,13 @@ class PLL_Links_Directory_Rules {
 	}
 
 	/**
-	 * Maybe adds rules to the given list.
+	 * Returns the rules modified by the instance.
 	 *
 	 * @since 3.9.4
 	 *
 	 * @return string[]
 	 */
-	public function maybe_add_rules(): array {
+	public function get(): array {
 		// Special case for translated post types and taxonomies to allow canonical redirection.
 		if ( $this->should_add_rules_for_canonical_redirections() ) {
 			if ( ! empty( $this->slugs_pattern ) && $this->should_modify_rewrite_rule() ) {
