@@ -131,7 +131,7 @@ test.describe( 'Check Post language on Classic Editor', { tag: [ '@pre-release' 
 	} );
 
 	/**
-	 * Tests that the block editor opens for the FR translation when clicking the "+" sign.
+	 * Tests that the classic editor opens for the FR translation when clicking the "+" sign.
 	 *
 	 * Prerequisite:
 	 * - 2 languages (EN, FR).
