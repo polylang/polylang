@@ -70,6 +70,10 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 			await window.wp.data.dispatch( 'core/editor' ).savePost();
 		} );
 
+		await expect(
+			page.getByTestId( 'snackbar' ).filter( { hasText: 'Draft saved.' } )
+		).toBeVisible();
+
 		// The French post is correctly linked to the English post
 		await expect( page.getByRole( 'textbox', { name: 'Translation' } ) ).toHaveValue(
 			'An English Post'
@@ -84,19 +88,17 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 
 		// No content is “orphaned” after the translation is created. The English and French posts are properly linked via the translation.
 		await admin.visitAdminPage( 'edit.php' );
-		await expect(
-			page.getByRole( 'link', {
-				name: 'Edit the translation in Français',
-			} )
-		).toBeVisible();
 
-		// No duplicate created
-		const href = await page
-			.getByRole( 'link', {
-				name: ' Edit the translation in Français',
-			} )
-			.getAttribute( 'href' );
-		expect( href ).toContain( `/wp-admin/post.php?post=${ frenchPost.id }&action=edit` );
+		// No duplicate created: one FR edit link on the EN row, pointing at the saved translation.
+		const englishRow = page.getByRole( 'row', { name: /An English Post/ } );
+		const frEdit = englishRow.getByRole( 'link', {
+			name: 'Edit the translation in Français',
+		} );
+		await expect( frEdit ).toHaveCount( 1 );
+		await expect( frEdit ).toHaveAttribute(
+			'href',
+			expect.stringContaining( `post=${ frenchPost.id }&action=edit` )
+		);
 	} );
 } );
 
