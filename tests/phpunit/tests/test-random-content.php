@@ -93,23 +93,17 @@ class Random_Test extends PLL_UnitTestCase {
 		self::register_post_types_and_taxonomies();
 
 		// Post, custom CPT.
-		self::$post_en = $factory->post->create( array( 'post_title' => 'a-post-in-en', 'post_author' => 1 ) );
-		self::$model->post->set_language( self::$post_en, 'en' );
-
-		self::$custom_post_id = $factory->post->create( array( 'post_type' => self::CUSTOM_CPT, 'post_title' => 'a-custom-post-in-en', 'post_author' => 1 ) );
-		self::$model->post->set_language( self::$custom_post_id, 'en' );
+		self::$post_en        = $factory->post->create( array( 'post_title' => 'a-post-in-en', 'post_author' => 1, 'lang' => 'en' ) );
+		self::$custom_post_id = $factory->post->create( array( 'post_type' => self::CUSTOM_CPT, 'post_title' => 'a-custom-post-in-en', 'post_author' => 1, 'lang' => 'en' ) );
 
 		// Category, tag, custom tax.
-		self::$cat_en = $factory->term->create( array( 'taxonomy' => 'category', 'name' => 'test-cat' ) );
-		self::$model->term->set_language( self::$cat_en, 'en' );
+		self::$cat_en = $factory->term->create( array( 'taxonomy' => 'category', 'name' => 'test-cat', 'lang' => 'en' ) );
 		wp_set_post_terms( self::$post_en, array( self::$cat_en ), 'category', false );
 
-		self::$tag_en = $factory->term->create( array( 'taxonomy' => 'post_tag', 'name' => 'test-tag' ) );
-		self::$model->term->set_language( self::$tag_en, 'en' );
+		self::$tag_en = $factory->term->create( array( 'taxonomy' => 'post_tag', 'name' => 'test-tag', 'lang' => 'en' ) );
 		wp_set_post_terms( self::$post_en, array( self::$tag_en ), 'post_tag', false );
 
-		self::$custom_term_en = self::factory()->term->create( array( 'taxonomy' => self::CUSTOM_TAX, 'name' => 'test-custom-term' ) );
-		self::$model->term->set_language( self::$custom_term_en, 'en' );
+		self::$custom_term_en = self::factory()->term->create( array( 'taxonomy' => self::CUSTOM_TAX, 'name' => 'test-custom-term', 'lang' => 'en' ) );
 		wp_set_post_terms( self::$post_en, array( self::$custom_term_en ), self::CUSTOM_TAX, false );
 	}
 
