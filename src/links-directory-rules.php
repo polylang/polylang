@@ -39,6 +39,21 @@ class PLL_Links_Directory_Rules {
 	private string $slugs_pattern;
 
 	/**
+	 * @var string[]
+	 */
+	private array $new_rules;
+
+	/**
+	 * @var string
+	 */
+	private string $key;
+
+	/**
+	 * @var string
+	 */
+	private string $rule;
+
+	/**
 	 * @var false|string
 	 */
 	private $archive_post_type = false;
@@ -52,13 +67,19 @@ class PLL_Links_Directory_Rules {
 	 * @param string    $filter         Partial name of the current filter.
 	 * @param string[]  $always_rewrite The name of the rewrite rules to always modify.
 	 * @param string    $slugs_pattern  Pattern matching the language slugs.
+	 * @param string[]  $new_rules      Array of new rules.
+	 * @param string    $key            Array key of the rule.
+	 * @param string    $rule           Rule.
 	 */
-	public function __construct( PLL_Model $model, string $filter, array $always_rewrite, string $slugs_pattern ) {
+	public function __construct( PLL_Model $model, string $filter, array $always_rewrite, string $slugs_pattern, array $new_rules, string $key, string $rule ) {
 		$this->model          = $model;
 		$this->options        = $model->options;
 		$this->filter         = $filter;
 		$this->always_rewrite = $always_rewrite;
 		$this->slugs_pattern  = $slugs_pattern;
+		$this->new_rules      = $new_rules;
+		$this->key            = $key;
+		$this->rule           = $rule;
 	}
 
 	/**
@@ -66,36 +87,38 @@ class PLL_Links_Directory_Rules {
 	 *
 	 * @since 3.9.4
 	 *
-	 * @param string[] $new_rules Array of new rules.
-	 * @param string   $key       Array key of the rule.
-	 * @param string   $rule      Rule.
 	 * @return string[]
 	 */
-	public function maybe_add_rules( array $new_rules, string $key, string $rule ): array {
+	public function maybe_add_rules(): array {
 		// Special case for translated post types and taxonomies to allow canonical redirection.
 		if ( $this->should_add_rules_for_canonical_redirections() ) {
-			if ( ! empty( $this->slugs_pattern ) && $this->should_modify_rewrite_rule( $key, $rule ) ) {
-				$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
+			if ( ! empty( $this->slugs_pattern ) && $this->should_modify_rewrite_rule() ) {
+				$this->add_language_rule();
 			}
 		}
 		// Rewrite rules filtered by language.
-		elseif ( $this->should_add_rules_by_language( $rule ) ) {
-			if ( $this->should_modify_rewrite_rule( $key, $rule ) ) {
+		elseif ( $this->should_add_rules_by_language() ) {
+			if ( $this->should_modify_rewrite_rule() ) {
 				if ( ! empty( $this->slugs_pattern ) ) {
-					$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
+					$this->add_language_rule();
 				}
 
 				if ( $this->options->get( 'hide_default' ) ) {
-					$new_rules[ $key ] = str_replace( '?', sprintf( '?lang=%s&', $this->options->get( 'default_lang' ) ), $rule );
+					$this->new_rules[ $this->key ] = str_replace(
+						'?',
+						sprintf( '?lang=%s&', $this->options->get( 'default_lang' ) ),
+						$this->rule
+					);
 				}
 
 				// No unmodified rules.
-				return $new_rules;
+				return $this->new_rules;
 			}
 		}
 
-		$new_rules[ $key ] = $rule;
-		return $new_rules;
+		// Unmodified rule.
+		$this->new_rules[ $this->key ] = $this->rule;
+		return $this->new_rules;
 	}
 
 	/**
@@ -115,10 +138,9 @@ class PLL_Links_Directory_Rules {
 	 *
 	 * @since 3.9.4
 	 *
-	 * @param string $rule Rewrite rule.
 	 * @return bool
 	 */
-	private function should_add_rules_by_language( string $rule ): bool {
+	private function should_add_rules_by_language(): bool {
 		if ( 'rewrite_rules_array' !== $this->filter && $this->options->get( 'force_lang' ) ) {
 			return true;
 		}
@@ -131,7 +153,7 @@ class PLL_Links_Directory_Rules {
 			return true;
 		}
 
-		return $this->is_custom_post_type_from_archive_rule( $rule );
+		return $this->is_custom_post_type_from_archive_rule();
 	}
 
 	/**
@@ -140,10 +162,9 @@ class PLL_Links_Directory_Rules {
 	 *
 	 * @since 3.9.4
 	 *
-	 * @param string $rule Rewrite rule.
 	 * @return bool
 	 */
-	private function is_custom_post_type_from_archive_rule( string $rule ): bool {
+	private function is_custom_post_type_from_archive_rule(): bool {
 		/*
 		 * `name=` means it's not an archive page.
 		 * `random=1` means it's a "random" page, which has already been processed in the filter `random_rewrite_rules`.
@@ -154,7 +175,7 @@ class PLL_Links_Directory_Rules {
 			$pattern = '/[\?&]name=/';
 		}
 
-		if ( preg_match( $pattern, $rule ) ) {
+		if ( preg_match( $pattern, $this->rule ) ) {
 			return false;
 		}
 
@@ -176,7 +197,7 @@ class PLL_Links_Directory_Rules {
 		 */
 		$post_type_pattern = sprintf( '/[\?&]post_type=(%s)(&|$)/', implode( '|', $post_types ) );
 
-		if ( ! preg_match( $post_type_pattern, $rule, $matches ) ) {
+		if ( ! preg_match( $post_type_pattern, $this->rule, $matches ) ) {
 			return false;
 		}
 
@@ -189,11 +210,9 @@ class PLL_Links_Directory_Rules {
 	 *
 	 * @since 3.9.4
 	 *
-	 * @param string $key  Array key of the rule.
-	 * @param string $rule Rule.
 	 * @return bool
 	 */
-	private function should_modify_rewrite_rule( string $key, string $rule ): bool {
+	private function should_modify_rewrite_rule(): bool {
 		/**
 		 * Filters the rewrite rules to modify.
 		 *
@@ -204,7 +223,7 @@ class PLL_Links_Directory_Rules {
 		 * @param string      $filter  Current set of rules being modified.
 		 * @param string|bool $archive Custom post post type archive name or false if it is not a cpt archive.
 		 */
-		return (bool) apply_filters( 'pll_modify_rewrite_rule', true, array( $key => $rule ), $this->filter, $this->archive_post_type );
+		return (bool) apply_filters( 'pll_modify_rewrite_rule', true, array( $this->key => $this->rule ), $this->filter, $this->archive_post_type );
 	}
 
 	/**
@@ -212,20 +231,16 @@ class PLL_Links_Directory_Rules {
 	 *
 	 * @since 3.9.4
 	 *
-	 * @param array  $new_rules Array of rules.
-	 * @param string $key       Array key of the rule.
-	 * @param string $rule      Rule.
-	 * @return array
+	 * @return void
 	 */
-	private function add_language_rule( array $new_rules, string $key, string $rule ): array {
+	private function add_language_rule(): void {
 		global $wp_rewrite;
 
-		$new_key = $this->slugs_pattern . str_replace( $wp_rewrite->root, '', ltrim( $key, '^' ) );
-		$new_rules[ $new_key ] = str_replace(
+		$new_key = $this->slugs_pattern . str_replace( $wp_rewrite->root, '', ltrim( $this->key, '^' ) );
+		$this->new_rules[ $new_key ] = str_replace(
 			array( '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '[1]', '?' ),
 			array( '[9]', '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '?lang=$matches[1]&' ),
-			$rule
+			$this->rule
 		);
-		return $new_rules;
 	}
 }
