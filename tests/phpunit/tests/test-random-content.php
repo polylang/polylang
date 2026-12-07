@@ -18,6 +18,11 @@ class Random_Test extends PLL_UnitTestCase {
 	 * @param WP_UnitTest_Factory $factory
 	 */
 	public static function wpSetUpBeforeClass( WP_UnitTest_Factory $factory ) {
+		if ( ! function_exists( 'wp_is_random_content_redirect_enabled' ) ) {
+			// Backward compatibility with WordPress < 7.2
+			self::markTestSkipped( 'This test requires WordPress 7.2 or higher' );
+		}
+
 		parent::wpSetUpBeforeClass( $factory );
 
 		self::create_language( 'en_US' );
@@ -33,11 +38,6 @@ class Random_Test extends PLL_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-
-		if ( ! function_exists( 'wp_is_random_content_redirect_enabled' ) ) {
-			// Backward compatibility with WordPress < 7.2
-			$this->markTestSkipped( 'This test requires WordPress 7.2 or higher' );
-		}
 
 		$this->options = self::create_options(
 			array(
