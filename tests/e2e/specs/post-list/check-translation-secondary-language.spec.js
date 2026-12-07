@@ -3,7 +3,7 @@
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 import { createLanguage, deleteAllLanguages } from '@wpsyntex/e2e-test-utils';
 
-test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] }, async () => {
+test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] }, () => {
 	let englishPost;
 	/**
 	 * Before all tests:
@@ -102,7 +102,7 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 	} );
 } );
 
-test.describe( 'Check Post language on Classic Editor', { tag: [ '@pre-release' ] }, async () => {
+test.describe( 'Check Post language on Classic Editor', { tag: [ '@pre-release' ] }, () => {
 	let englishPost;
 	/**
 	 * Before all tests:
