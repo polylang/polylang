@@ -15,7 +15,8 @@ class Options_Force_Lang_Test extends TestCase {
 	 * @return void
 	 */
 	public function test_force_lang( int $stored, string $expected_value ) {
-		$this->enable_language_from_content();
+		// Allows force_lang = 0 in the option schema enum.
+		update_option( 'pll_language_from_content_available', 'yes' );
 		$this->pll_admin->options->set( 'force_lang', $stored );
 
 		$fields = $this->get_pll_options_fields();

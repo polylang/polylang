@@ -147,15 +147,6 @@ abstract class TestCase extends PLL_UnitTestCase {
 	}
 
 	/**
-	 * Enables the "language set from content" URL mode in settings.
-	 *
-	 * @return void
-	 */
-	protected function enable_language_from_content(): void {
-		update_option( 'pll_language_from_content_available', 'yes' );
-	}
-
-	/**
 	 * Sets an option instance value via reflection (bypasses schema validation).
 	 *
 	 * @param string $key   Option key.
