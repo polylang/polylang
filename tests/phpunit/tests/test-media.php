@@ -58,18 +58,16 @@ class Media_Test extends PLL_UnitTestCase {
 	 * @ticket #2065
 	 * @see https://github.com/polylang/polylang/issues/2065
 	 *
-	 * @testWith ["plupload_default_params", "upload"]
-	 *           ["upload_post_params", "media"]
+	 * @testWith ["plupload_default_params"]
+	 *           ["upload_post_params"]
 	 *
 	 * @param string $filter Filter of the upload parameters.
-	 * @param string $screen Screen ID.
 	 */
-	public function test_upload_through_rest_api_from_media_library( $filter, $screen ) {
+	public function test_upload_through_rest_api_from_media_library( $filter ) {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$this->pll_admin->pref_lang = self::$model->get_language( 'fr' );
 
 		// Since WP 7.2, the media screens send their upload parameters in the body of a REST request (see `routeBatch()` in media-upload-pipeline.js).
-		set_current_screen( $screen );
 		$params = apply_filters(
 			$filter,
 			array(
@@ -97,20 +95,32 @@ class Media_Test extends PLL_UnitTestCase {
 	/**
 	 * @ticket #2065
 	 * @see https://github.com/polylang/polylang/issues/2065
-	 *
-	 * @testWith ["post", 0]
-	 *           ["upload", 12]
-	 *
-	 * @param string $screen  Screen ID.
-	 * @param int    $post_id ID of the post the media is attached to.
 	 */
-	public function test_no_language_in_upload_params( $screen, $post_id ) {
+	public function test_no_language_in_upload_params_of_media_attached_to_a_post() {
 		$this->pll_admin->pref_lang = self::$model->get_language( 'fr' );
-		set_current_screen( $screen );
 
-		$params = apply_filters( 'plupload_default_params', array( 'post_id' => $post_id ) );
+		$params = apply_filters( 'upload_post_params', array( 'post_id' => 12 ) );
 
 		$this->assertArrayNotHasKey( 'lang', $params );
+	}
+
+	/**
+	 * @ticket #2065
+	 * @see https://github.com/polylang/polylang/issues/2065
+	 *
+	 * @testWith ["post.php"]
+	 *           ["post-new.php"]
+	 *           ["site-editor.php"]
+	 *
+	 * @param string $pagenow Current admin page.
+	 */
+	public function test_no_language_in_upload_params_where_the_language_filter_is_hidden( $pagenow ) {
+		$GLOBALS['pagenow'] = $pagenow;
+
+		$filters_media = new PLL_Admin_Filters_Media( $this->pll_admin );
+
+		$this->assertFalse( has_filter( 'plupload_default_params', array( $filters_media, 'add_language_to_upload_params' ) ) );
+		$this->assertFalse( has_filter( 'upload_post_params', array( $filters_media, 'add_language_to_upload_params' ) ) );
 	}
 
 	public function test_media_translation_and_delete_attachment() {

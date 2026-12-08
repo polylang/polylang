@@ -50,9 +50,11 @@ class PLL_Admin_Filters_Media {
 		// Maybe creates a media translation.
 		add_action( 'admin_init', array( $this, 'translate_media' ) );
 
-		// Sends the preferred language with the uploads of the Media Library and 'Add New Media File' screens.
-		add_filter( 'plupload_default_params', array( $this, 'add_language_to_upload_params' ) );
-		add_filter( 'upload_post_params', array( $this, 'add_language_to_upload_params' ) );
+		if ( $polylang instanceof PLL_Admin_Base && ! $polylang->should_hide_admin_bar_menu() ) {
+			// Adds the language of the admin filter to the uploads, except on screens where this filter is hidden.
+			add_filter( 'plupload_default_params', array( $this, 'add_language_to_upload_params' ) );
+			add_filter( 'upload_post_params', array( $this, 'add_language_to_upload_params' ) );
+		}
 	}
 
 	/**
@@ -166,11 +168,10 @@ class PLL_Admin_Filters_Media {
 	}
 
 	/**
-	 * Adds the preferred language to the upload parameters of the Media Library and 'Add New Media File' screens.
+	 * Adds the preferred language to the upload parameters.
 	 *
-	 * Since WP 7.2, these screens may process the images in the browser and upload them through the REST API
-	 * instead of `async-upload.php`. The upload parameters are then sent with the REST request, which doesn't
-	 * know the admin language filter.
+	 * Since WP 7.2, the Media Library and 'Add New Media File' screens may upload the images through the REST API instead of `async-upload.php`.
+	 * The upload parameters are then sent with the REST request, which doesn't know the admin language filter.
 	 *
 	 * @since 4.0
 	 *
@@ -184,13 +185,6 @@ class PLL_Admin_Filters_Media {
 
 		if ( ! empty( $params['post_id'] ) ) {
 			// The media is attached to a post and must get its language.
-			return $params;
-		}
-
-		$screen = get_current_screen();
-
-		if ( empty( $screen ) || ! in_array( $screen->id, array( 'upload', 'media' ), true ) ) {
-			// The block editors send their own language with the REST requests, it must not be overridden.
 			return $params;
 		}
 
