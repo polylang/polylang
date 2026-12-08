@@ -126,6 +126,9 @@ abstract class TestCase extends PLL_UnitTestCase {
 	/**
 	 * Sets an option instance value via reflection (bypasses schema validation).
 	 *
+	 * @see \WP_Syntex\Polylang_Phpunit\TestCaseTrait::getPropertyValue()
+	 * @see \WP_Syntex\Polylang_Phpunit\TestCaseTrait::setPropertyValue()
+	 *
 	 * @param string $key   Option key.
 	 * @param mixed  $value Value to set on the option instance.
 	 * @return void
