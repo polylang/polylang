@@ -4,30 +4,17 @@ namespace WP_Syntex\Polylang\Tests\Site_Health;
 
 class Options_Nav_Menus_Test extends TestCase {
 
-	/**
-	 * Registered nav menus before this test registered extras.
-	 *
-	 * @var array
-	 */
-	private $registered_nav_menus = array();
-
 	public function set_up() {
 		parent::set_up();
 
-		$this->registered_nav_menus = isset( $GLOBALS['_wp_registered_nav_menus'] ) ? $GLOBALS['_wp_registered_nav_menus'] : array();
-
-		if ( empty( $this->registered_nav_menus ) ) {
-			register_nav_menu( 'primary', 'Primary menu' );
-			register_nav_menu( 'secondary', 'Secondary menu' );
-		}
+		// Start from a known set of locations so test expectations can be hard-coded.
+		$GLOBALS['_wp_registered_nav_menus'] = array();
+		register_nav_menu( 'primary', 'Primary menu' );
+		register_nav_menu( 'secondary', 'Secondary menu' );
 	}
 
 	public function tear_down() {
-		if ( empty( $this->registered_nav_menus ) ) {
-			unset( $GLOBALS['_wp_registered_nav_menus'] ); // `unset` after `global` only drops the local alias.
-		} else {
-			$GLOBALS['_wp_registered_nav_menus'] = $this->registered_nav_menus;
-		}
+		$GLOBALS['_wp_registered_nav_menus'] = array();
 
 		$this->pll_admin->options->reset( 'nav_menus' );
 
