@@ -4,57 +4,23 @@ namespace WP_Syntex\Polylang\Tests\Site_Health;
 
 class Options_Force_Lang_Test extends TestCase {
 
-	public function test_force_lang_from_content() {
+	/**
+	 * @testWith [0, "0: The language is set from content"]
+	 *           [1, "1: The language is set from the directory name in pretty permalinks"]
+	 *           [2, "2: The language is set from the subdomain name in pretty permalinks"]
+	 *           [3, "3: The language is set from different domains"]
+	 *
+	 * @param int    $stored         Stored option value.
+	 * @param string $expected_value Expected Site Health field value.
+	 * @return void
+	 */
+	public function test_force_lang( int $stored, string $expected_value ) {
 		$this->enable_language_from_content();
-		$this->pll_admin->options->set( 'force_lang', 0 );
+		$this->pll_admin->options->set( 'force_lang', $stored );
 
 		$fields = $this->get_pll_options_fields();
 
-		$this->assert_option_field(
-			$fields,
-			'force_lang',
-			'Force_lang',
-			'0: The language is set from content'
-		);
-	}
-
-	public function test_force_lang_from_directory() {
-		$this->pll_admin->options->set( 'force_lang', 1 );
-
-		$fields = $this->get_pll_options_fields();
-
-		$this->assert_option_field(
-			$fields,
-			'force_lang',
-			'Force_lang',
-			'1: The language is set from the directory name in pretty permalinks'
-		);
-	}
-
-	public function test_force_lang_from_subdomain() {
-		$this->pll_admin->options->set( 'force_lang', 2 );
-
-		$fields = $this->get_pll_options_fields();
-
-		$this->assert_option_field(
-			$fields,
-			'force_lang',
-			'Force_lang',
-			'2: The language is set from the subdomain name in pretty permalinks'
-		);
-	}
-
-	public function test_force_lang_from_domains() {
-		$this->pll_admin->options->set( 'force_lang', 3 );
-
-		$fields = $this->get_pll_options_fields();
-
-		$this->assert_option_field(
-			$fields,
-			'force_lang',
-			'Force_lang',
-			'3: The language is set from different domains'
-		);
+		$this->assert_option_field( $fields, 'force_lang', 'Force_lang', $expected_value );
 	}
 
 	public function test_force_lang_unknown_value_omits_field() {
