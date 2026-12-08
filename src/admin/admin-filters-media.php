@@ -173,7 +173,7 @@ class PLL_Admin_Filters_Media {
 	 * Since WP 7.2, the Media Library and 'Add New Media File' screens may upload the images through the REST API instead of `async-upload.php`.
 	 * The upload parameters are then sent with the REST request, which doesn't know the admin language filter.
 	 *
-	 * @since 4.0
+	 * @since 3.9.4
 	 *
 	 * @param array $params Upload parameters.
 	 * @return array
