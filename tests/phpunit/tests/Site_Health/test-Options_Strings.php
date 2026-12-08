@@ -58,11 +58,11 @@ class Options_Strings_Test extends TestCase {
 	}
 
 	public function test_first_activation_formatted_date() {
-		$timestamp = (int) $this->pll_admin->options['first_activation'];
-		$expected  = wp_date( get_option( 'date_format' ), $timestamp );
+		$this->pll_admin->options->set( 'first_activation', gmmktime( 12, 0, 0, 1, 15, 2024 ) );
 
 		$fields = $this->get_pll_options_fields();
 
-		$this->assert_option_field( $fields, 'first_activation', 'First_activation', $expected );
+		// Default date_format "F j, Y", UTC.
+		$this->assert_option_field( $fields, 'first_activation', 'First_activation', 'January 15, 2024' );
 	}
 }
