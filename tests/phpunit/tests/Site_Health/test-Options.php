@@ -21,7 +21,11 @@ class Options_Test extends TestCase {
 	public function test_info_options_preserves_existing_debug_info() {
 		$debug_info = WP_Debug_Data::debug_data();
 
-		$this->assert_pre_existing_data_preserved( $debug_info );
+		$this->assertSame(
+			$this->pre_existing_data,
+			$debug_info['pre_existing_data'] ?? array(),
+			'Pre-existing data should be preserved unchanged.'
+		);
 	}
 
 	public function test_post_types_and_taxonomies_options_have_no_own_fields() {

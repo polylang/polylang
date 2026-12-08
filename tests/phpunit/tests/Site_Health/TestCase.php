@@ -109,20 +109,6 @@ abstract class TestCase extends PLL_UnitTestCase {
 	}
 
 	/**
-	 * Asserts pre-existing debug data was not modified by Polylang filters.
-	 *
-	 * @param array $debug_info Full debug information array.
-	 * @return void
-	 */
-	protected function assert_pre_existing_data_preserved( array $debug_info ): void {
-		$this->assertSame(
-			$this->pre_existing_data,
-			$debug_info['pre_existing_data'] ?? array(),
-			'Pre-existing data should be preserved unchanged.'
-		);
-	}
-
-	/**
 	 * Asserts a single Polylang option field in Site Health.
 	 *
 	 * @param array  $fields          Option fields from debug data.
