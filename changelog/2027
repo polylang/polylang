@@ -1,0 +1,3 @@
+* Automatically download core language packs when updating or adding a language. #2027
+* Pro: Also download core language packs for language fallbacks. #2027
+* Display a notice when new language packs are available for WordPress, plugins or themes. #2027
