@@ -95,6 +95,9 @@ class Media_Test extends PLL_UnitTestCase {
 	}
 
 	/**
+	 * @ticket2065
+	 * @see https://github.com/polylang/polylang/issues/2065
+	 *
 	 * @testWith ["post", 0]
 	 *           ["upload", 12]
 	 *
