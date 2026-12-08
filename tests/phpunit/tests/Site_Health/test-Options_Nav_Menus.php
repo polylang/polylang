@@ -39,35 +39,23 @@ class Options_Nav_Menus_Test extends TestCase {
 	}
 
 	public function test_nav_menus_unused_location() {
-		$theme            = get_stylesheet();
-		$locations        = array_keys( get_registered_nav_menus() );
-		$primary_location = reset( $locations );
-
 		$this->pll_admin->options->set(
 			'nav_menus',
 			array(
-				$theme => array(
-					$primary_location => array(),
+				get_stylesheet() => array(
+					'primary' => array(),
 				),
 			)
 		);
 
 		$fields = $this->get_pll_options_fields();
 
-		$this->assert_option_field(
-			$fields,
-			'nav_menus',
-			'Nav_menus',
-			sprintf( '%1$s: %2$s', $primary_location, 'Not used' )
-		);
+		$this->assert_option_field( $fields, 'nav_menus', 'Nav_menus', 'primary: Not used' );
 	}
 
 	public function test_nav_menus_formats_language_map() {
-		$theme            = get_stylesheet();
-		$locations        = array_keys( get_registered_nav_menus() );
-		$primary_location = reset( $locations );
-		$menu_en          = wp_create_nav_menu( 'menu_en_site_health' );
-		$menu_fr          = wp_create_nav_menu( 'menu_fr_site_health' );
+		$menu_en = wp_create_nav_menu( 'menu_en_site_health' );
+		$menu_fr = wp_create_nav_menu( 'menu_fr_site_health' );
 
 		$lang_map = array(
 			'en' => (int) $menu_en,
@@ -77,18 +65,13 @@ class Options_Nav_Menus_Test extends TestCase {
 		$this->pll_admin->options->set(
 			'nav_menus',
 			array(
-				$theme => array(
-					$primary_location => $lang_map,
+				get_stylesheet() => array(
+					'primary' => $lang_map,
 				),
 			)
 		);
 
-		$expected = sprintf(
-			'%1$s: [en => %2$d, fr => %3$d]',
-			$primary_location,
-			$lang_map['en'],
-			$lang_map['fr']
-		);
+		$expected = sprintf( 'primary: [en => %1$d, fr => %2$d]', $lang_map['en'], $lang_map['fr'] );
 
 		$fields = $this->get_pll_options_fields();
 
@@ -96,37 +79,21 @@ class Options_Nav_Menus_Test extends TestCase {
 	}
 
 	public function test_nav_menus_combines_locations() {
-		$theme     = get_stylesheet();
-		$locations = array_keys( get_registered_nav_menus() );
-
-		if ( count( $locations ) < 2 ) {
-			register_nav_menu( 'footer', 'Footer menu' );
-			$locations = array_keys( get_registered_nav_menus() );
-		}
-
-		$primary_location   = $locations[0];
-		$secondary_location = $locations[1];
-		$menu_en            = wp_create_nav_menu( 'menu_en_combo' );
+		$menu_en = wp_create_nav_menu( 'menu_en_combo' );
 
 		$lang_map = array( 'en' => (int) $menu_en );
 
 		$this->pll_admin->options->set(
 			'nav_menus',
 			array(
-				$theme => array(
-					$primary_location   => array(),
-					$secondary_location => $lang_map,
+				get_stylesheet() => array(
+					'primary'   => array(),
+					'secondary' => $lang_map,
 				),
 			)
 		);
 
-		$expected = sprintf(
-			'%1$s: %2$s | %3$s: [en => %4$d]',
-			$primary_location,
-			'Not used',
-			$secondary_location,
-			$lang_map['en']
-		);
+		$expected = sprintf( 'primary: Not used | secondary: [en => %1$d]', $lang_map['en'] );
 
 		$fields = $this->get_pll_options_fields();
 
