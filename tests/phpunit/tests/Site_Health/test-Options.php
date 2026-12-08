@@ -2,10 +2,12 @@
 
 namespace WP_Syntex\Polylang\Tests\Site_Health;
 
+use WP_Debug_Data;
+
 class Options_Test extends TestCase {
 
 	public function test_info_options_section_structure() {
-		$debug_info = $this->get_debug_info();
+		$debug_info = WP_Debug_Data::debug_data();
 
 		$this->assertArrayHasKey( 'pll_options', $debug_info, 'Debug information should contain pll_options.' );
 		$this->assertSame(
@@ -17,7 +19,7 @@ class Options_Test extends TestCase {
 	}
 
 	public function test_info_options_preserves_existing_debug_info() {
-		$debug_info = $this->get_debug_info();
+		$debug_info = WP_Debug_Data::debug_data();
 
 		$this->assert_pre_existing_data_preserved( $debug_info );
 	}

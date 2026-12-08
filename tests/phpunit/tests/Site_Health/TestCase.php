@@ -95,21 +95,12 @@ abstract class TestCase extends PLL_UnitTestCase {
 	}
 
 	/**
-	 * Returns the full Site Health debug information.
-	 *
-	 * @return array
-	 */
-	protected function get_debug_info(): array {
-		return WP_Debug_Data::debug_data();
-	}
-
-	/**
 	 * Returns the Polylang options fields from Site Health.
 	 *
 	 * @return array
 	 */
 	protected function get_pll_options_fields(): array {
-		$debug_info = $this->get_debug_info();
+		$debug_info = WP_Debug_Data::debug_data();
 
 		$this->assertArrayHasKey( 'pll_options', $debug_info, 'Debug information should contain pll_options.' );
 		$this->assertArrayHasKey( 'fields', $debug_info['pll_options'], 'pll_options should contain fields.' );
