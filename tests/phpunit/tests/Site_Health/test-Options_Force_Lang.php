@@ -25,16 +25,10 @@ class Options_Force_Lang_Test extends TestCase {
 	}
 
 	public function test_force_lang_unknown_value_omits_field() {
-		$previous = $this->pll_admin->options['force_lang'];
+		$this->set_option_value_via_reflection( 'force_lang', 99 );
 
-		try {
-			$this->set_option_value_via_reflection( 'force_lang', 99 );
+		$fields = $this->get_pll_options_fields();
 
-			$fields = $this->get_pll_options_fields();
-
-			$this->assertArrayNotHasKey( 'force_lang', $fields, 'Unknown force_lang value should not produce a field.' );
-		} finally {
-			$this->set_option_value_via_reflection( 'force_lang', $previous );
-		}
+		$this->assertArrayNotHasKey( 'force_lang', $fields, 'Unknown force_lang value should not produce a field.' );
 	}
 }
