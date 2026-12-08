@@ -29,17 +29,11 @@ class Options_Strings_Test extends TestCase {
 	}
 
 	public function test_version_omitted_when_empty() {
-		$previous = $this->pll_admin->options['version'];
+		$this->set_option_value_via_reflection( 'version', '' );
 
-		try {
-			$this->set_option_value_via_reflection( 'version', '' );
+		$fields = $this->get_pll_options_fields();
 
-			$fields = $this->get_pll_options_fields();
-
-			$this->assertArrayNotHasKey( 'version', $fields, 'Empty version should not produce a field.' );
-		} finally {
-			$this->set_option_value_via_reflection( 'version', $previous );
-		}
+		$this->assertArrayNotHasKey( 'version', $fields, 'Empty version should not produce a field.' );
 	}
 
 	public function test_previous_version_first_activation() {
