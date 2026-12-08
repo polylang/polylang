@@ -170,6 +170,9 @@ class Rest_Request_Test extends PLL_UnitTestCase {
 
 		$pll_rest = ( new PLL_Context_Rest( array( 'options' => array( 'media_support' => true ) ) ) )->get();
 
+		// On multisite, `PLL_Multisites_TestCase::tear_down()` deletes the main site, which removes its upload folders, and `wp_upload_dir()` doesn't recreate them because of its static cache.
+		wp_mkdir_p( wp_upload_dir()['path'] );
+
 		$request = new WP_REST_Request( 'POST', '/wp/v2/media' );
 		$request->set_header( 'Content-Type', 'image/jpeg' );
 		$request->set_header( 'Content-Disposition', 'attachment; filename=image.jpg' );
