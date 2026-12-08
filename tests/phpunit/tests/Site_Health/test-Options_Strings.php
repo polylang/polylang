@@ -21,14 +21,11 @@ class Options_Strings_Test extends TestCase {
 	}
 
 	public function test_version_shown() {
+		$this->pll_admin->options->set( 'version', '9.9.9' );
+
 		$fields = $this->get_pll_options_fields();
 
-		$this->assert_option_field(
-			$fields,
-			'version',
-			'Version',
-			$this->pll_admin->options['version']
-		);
+		$this->assert_option_field( $fields, 'version', 'Version', '9.9.9' );
 	}
 
 	public function test_version_omitted_when_empty() {
