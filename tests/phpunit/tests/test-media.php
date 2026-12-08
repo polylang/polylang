@@ -55,7 +55,7 @@ class Media_Test extends PLL_UnitTestCase {
 	}
 
 	/**
-	 * @ticket2065
+	 * @ticket#2065
 	 * @see https://github.com/polylang/polylang/issues/2065
 	 *
 	 * @testWith ["plupload_default_params", "upload"]
@@ -95,7 +95,7 @@ class Media_Test extends PLL_UnitTestCase {
 	}
 
 	/**
-	 * @ticket2065
+	 * @ticket#2065
 	 * @see https://github.com/polylang/polylang/issues/2065
 	 *
 	 * @testWith ["post", 0]
