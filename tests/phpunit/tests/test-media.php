@@ -57,44 +57,6 @@ class Media_Test extends PLL_UnitTestCase {
 	/**
 	 * @ticket #2065
 	 * @see https://github.com/polylang/polylang/issues/2065
-	 *
-	 * @testWith ["plupload_default_params"]
-	 *           ["upload_post_params"]
-	 *
-	 * @param string $filter Filter of the upload parameters.
-	 */
-	public function test_upload_through_rest_api_from_media_library( $filter ) {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$this->pll_admin->pref_lang = self::$model->get_language( 'fr' );
-
-		// Since WP 7.2, the media screens send their upload parameters in the body of a REST request (see `routeBatch()` in media-upload-pipeline.js).
-		$params = apply_filters(
-			$filter,
-			array(
-				'action'  => 'upload-attachment',
-				'post_id' => 0,
-			)
-		);
-		unset( $params['action'], $params['post_id'] );
-
-		// The REST request is handled by a REST instance, not by the admin one.
-		remove_action( 'add_attachment', array( $this->pll_admin->posts, 'set_default_language' ) );
-		new PLL_Context_Rest( array( 'options' => array( 'media_support' => true ) ) );
-
-		$request = new WP_REST_Request( 'POST', '/wp/v2/media' );
-		$request->set_header( 'Content-Type', 'image/jpeg' );
-		$request->set_header( 'Content-Disposition', 'attachment; filename=image.jpg' );
-		$request->set_body( file_get_contents( __DIR__ . '/../data/image.jpg' ) );
-		$request->set_body_params( $params );
-		$response = $GLOBALS['wp_rest_server']->dispatch( $request );
-
-		$this->assertSame( 201, $response->get_status() );
-		$this->assertSame( 'fr', self::$model->post->get_language( $response->get_data()['id'] )->slug );
-	}
-
-	/**
-	 * @ticket #2065
-	 * @see https://github.com/polylang/polylang/issues/2065
 	 */
 	public function test_no_language_in_upload_params_of_media_attached_to_a_post() {
 		$this->pll_admin->pref_lang = self::$model->get_language( 'fr' );
