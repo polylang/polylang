@@ -6,7 +6,6 @@ class Options_Taxonomies_Test extends TestCase {
 
 	public function tear_down() {
 		remove_filter( 'pll_get_taxonomies', '__return_empty_array' );
-		$this->pll_admin->model->cache->clean( 'taxonomies' );
 
 		unregister_taxonomy( 'trtax' );
 
