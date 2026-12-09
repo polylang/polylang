@@ -75,9 +75,15 @@ class PLL_Admin_Notices {
 	 */
 	public static function is_dismissed( $notice ) {
 		$dismissed = get_option( 'pll_dismissed_notices', array() );
+		$user_id   = get_current_user_id();
+
+		if ( empty( $user_id ) ) {
+			// Should not happen.
+			return true;
+		}
 
 		// Handle legacy user meta
-		$dismissed_meta = get_user_meta( get_current_user_id(), 'pll_dismissed_notices', true );
+		$dismissed_meta = get_user_meta( $user_id, 'pll_dismissed_notices', true );
 		if ( is_array( $dismissed_meta ) ) {
 			if ( array_diff( $dismissed_meta, $dismissed ) ) {
 				$dismissed = array_merge( $dismissed, $dismissed_meta );
@@ -85,7 +91,7 @@ class PLL_Admin_Notices {
 			}
 			if ( ! is_multisite() ) {
 				// Don't delete on multisite to avoid the notices to appear in other sites.
-				delete_user_meta( get_current_user_id(), 'pll_dismissed_notices' );
+				delete_user_meta( $user_id, 'pll_dismissed_notices' );
 			}
 		}
 

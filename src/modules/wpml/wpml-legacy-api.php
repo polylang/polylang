@@ -83,7 +83,7 @@ if ( ! function_exists( 'icl_get_languages' ) ) {
 				'language_code'    => $lang->slug,
 				'country_flag_url' => $lang->get_display_flag_url(),
 				'url'              => ! empty( $url ) ? $url :
-					( empty( $args['link_empty_to'] ) ? $lang->get_home_url() :
+					( empty( $args['link_empty_to'] ) || ! is_string( $args['link_empty_to'] ) ? $lang->get_home_url() :
 					str_replace( '{$lang}', $lang->slug, $args['link_empty_to'] ) ),
 			);
 		}

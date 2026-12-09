@@ -88,6 +88,12 @@ parameters:
 			count: 3
 			path: src/frontend/frontend-auto-translate.php
 
+		# Igonred because the string come from the database.
+		-
+			message: "#^Parameter \\#1 \\$text of function __ expects literal-string, non-empty-string given\\.$#"
+			count: 1
+			path: src/api.php
+
 		# Ignored globally
 		-
 			message: '#^Parameter \#1 \$nonce of function wp_verify_nonce expects string, mixed given\.$#'

@@ -322,6 +322,9 @@ abstract class PLL_Sync_Metas {
 	 * @param string $lang Language code of the target object
 	 * @param bool   $sync Optional, defaults to true. True if it is synchronization, false if it is a copy
 	 * @return void
+	 *
+	 * @phpstan-param int<0, max> $from
+	 * @phpstan-param int<0, max> $to
 	 */
 	public function copy( $from, $to, $lang, $sync = false ) {
 		$this->remove_all_meta_actions();
@@ -372,6 +375,9 @@ abstract class PLL_Sync_Metas {
 	 * @param object $obj          Not used.
 	 * @param int[]  $translations The list of translations object ids.
 	 * @return void
+	 *
+	 * @phpstan-param int<0, max> $object_id
+	 * @phpstan-param array<string, int<0, max>> $translations
 	 */
 	public function save_object( $object_id, $obj, $translations ) {
 		foreach ( $translations as $tr_lang => $tr_id ) {

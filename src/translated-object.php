@@ -11,6 +11,8 @@ defined( 'ABSPATH' ) || exit;
  * Abstract class to use for object types that support translations.
  *
  * @since 1.8
+ *
+ * @phpstan-import-type TaxonomyName from PLL_Translatable_Object
  */
 abstract class PLL_Translated_Object extends PLL_Translatable_Object {
 
@@ -19,7 +21,7 @@ abstract class PLL_Translated_Object extends PLL_Translatable_Object {
 	 *
 	 * @var string
 	 *
-	 * @phpstan-var non-empty-string
+	 * @phpstan-var TaxonomyName
 	 */
 	protected $tax_translations;
 

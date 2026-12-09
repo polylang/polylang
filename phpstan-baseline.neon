@@ -925,31 +925,7 @@ parameters:
 			path: src/modules/sync/admin-sync.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: src/modules/sync/sync-metas.php
-
-		-
-			message: '#^Parameter \#1 \$array of function reset expects array\|object, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/modules/sync/sync-metas.php
-
-		-
 			message: '#^Parameter \#1 \$data of function maybe_serialize expects array\<mixed\>\|object\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/modules/sync/sync-metas.php
-
-		-
-			message: '#^Parameter \#1 \$data of function maybe_unserialize expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/modules/sync/sync-metas.php
-
-		-
-			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
 			count: 2
 			path: src/modules/sync/sync-metas.php
@@ -1171,7 +1147,7 @@ parameters:
 			path: src/settings/table-string.php
 
 		-
-			message: '#^Parameter \#1 \$text of function esc_html expects string, mixed given\.$#'
+			message: '#^Parameter \#1 \$text of function esc_html expects float|int|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/settings/view-languages.php

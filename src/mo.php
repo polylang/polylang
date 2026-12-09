@@ -49,7 +49,7 @@ class PLL_MO extends MO {
 		 */
 		$strings = array();
 		foreach ( $this->entries as $entry ) {
-			if ( '' !== $entry->singular ) {
+			if ( isset( $entry->singular ) && '' !== $entry->singular ) {
 				$strings[] = wp_slash( array( $entry->singular, $this->translate( $entry->singular ) ) );
 			}
 		}
@@ -126,6 +126,6 @@ class PLL_MO extends MO {
 			return '';
 		}
 
-		return $entry->translations[0];
+		return $entry->translations[0] ?? '';
 	}
 }

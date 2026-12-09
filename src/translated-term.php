@@ -13,6 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * @since 1.8
  *
  * @phpstan-import-type DBInfoWithType from PLL_Translatable_Object_With_Types_Interface
+ * @phpstan-import-type TaxonomyName from PLL_Translatable_Object
  */
 class PLL_Translated_Term extends PLL_Translated_Object implements PLL_Translatable_Object_With_Types_Interface {
 	use PLL_Translatable_Object_With_Types_Trait;
@@ -22,7 +23,7 @@ class PLL_Translated_Term extends PLL_Translated_Object implements PLL_Translata
 	 *
 	 * @var string
 	 *
-	 * @phpstan-var non-empty-string
+	 * @phpstan-var TaxonomyName
 	 */
 	protected $tax_language = 'term_language';
 
@@ -60,7 +61,7 @@ class PLL_Translated_Term extends PLL_Translated_Object implements PLL_Translata
 	 *
 	 * @var string
 	 *
-	 * @phpstan-var non-empty-string
+	 * @phpstan-var TaxonomyName
 	 */
 	protected $tax_translations = 'term_translations';
 

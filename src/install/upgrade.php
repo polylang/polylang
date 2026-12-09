@@ -354,6 +354,11 @@ class PLL_Upgrade {
 		}
 
 		foreach ( $terms as $term ) {
+			if ( $term->term_id <= 0 ) {
+				// Should not happen.
+				continue;
+			}
+
 			$fallbacks = get_term_meta( $term->term_id, 'fallback', true );
 
 			delete_term_meta( $term->term_id, 'fallback' );
