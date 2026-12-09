@@ -4,11 +4,15 @@ namespace WP_Syntex\Polylang\Tests\Site_Health;
 
 use WP_Error;
 use PLL_Admin;
+use WP_Debug_Data;
 use PLL_UnitTestCase;
 use PLL_UnitTest_Factory;
 use PLL_Admin_Site_Health;
+use WP_Syntex\Polylang_Phpunit\TestCaseTrait;
+use WP_Syntex\Polylang\Options\Abstract_Option;
 
 abstract class TestCase extends PLL_UnitTestCase {
+	use TestCaseTrait;
 
 	/**
 	 * @var PLL_Admin_Site_Health
@@ -88,5 +92,57 @@ abstract class TestCase extends PLL_UnitTestCase {
 	protected function set_page_on_front( int $page, string $show = 'page' ): void {
 		update_option( 'show_on_front', $show );
 		update_option( 'page_on_front', $page );
+	}
+
+	/**
+	 * Returns the Polylang options fields from Site Health.
+	 *
+	 * @return array
+	 */
+	protected function get_pll_options_fields(): array {
+		$debug_info = WP_Debug_Data::debug_data();
+
+		$this->assertArrayHasKey( 'pll_options', $debug_info, 'Debug information should contain pll_options.' );
+		$this->assertArrayHasKey( 'fields', $debug_info['pll_options'], 'pll_options should contain fields.' );
+
+		return $debug_info['pll_options']['fields'];
+	}
+
+	/**
+	 * Asserts a single Polylang option field in Site Health.
+	 *
+	 * @param array  $fields          Option fields from debug data.
+	 * @param string $key             Field key.
+	 * @param string $label           Expected field label.
+	 * @param mixed  $expected_value  Expected field value.
+	 * @return void
+	 */
+	protected function assert_option_field( array $fields, string $key, string $label, $expected_value ): void {
+		$this->assertArrayHasKey( $key, $fields, "Field \"$key\" should be present." );
+		$this->assertSame( $label, $fields[ $key ]['label'], "Label for \"$key\" should match." );
+		$this->assertSame( $expected_value, $fields[ $key ]['value'], "Value for \"$key\" should match." );
+	}
+
+	/**
+	 * Sets an option instance value via reflection (bypasses schema validation).
+	 *
+	 * @see \WP_Syntex\Polylang_Phpunit\TestCaseTrait::getPropertyValue()
+	 * @see \WP_Syntex\Polylang_Phpunit\TestCaseTrait::setPropertyValue()
+	 *
+	 * @param string $key   Option key.
+	 * @param mixed  $value Value to set on the option instance.
+	 * @return void
+	 */
+	protected function set_option_value_via_reflection( string $key, $value ): void {
+		$options = $this->pll_admin->model->options;
+		/** @var array $all_options */
+		$all_options = self::getPropertyValue( $options, 'options' );
+
+		$blog_id = get_current_blog_id();
+
+		$this->assertArrayHasKey( $key, $all_options[ $blog_id ], "Option \"$key\" should be registered." );
+		$this->assertInstanceOf( Abstract_Option::class, $all_options[ $blog_id ][ $key ] );
+
+		self::setPropertyValue( $all_options[ $blog_id ][ $key ], 'value', $value );
 	}
 }
