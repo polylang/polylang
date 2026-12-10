@@ -8,7 +8,7 @@ use WP_Syntex\Polylang\Options\Options;
 /**
  * Applies modifications to the given rules.
  *
- * @since 3.9.4
+ * @since 4.0
  */
 class PLL_Links_Directory_Rules {
 	/**
@@ -59,7 +59,7 @@ class PLL_Links_Directory_Rules {
 	/**
 	 * Constructor.
 	 *
-	 * @since 3.9.4
+	 * @since 4.0
 	 *
 	 * @param PLL_Model $model          Instance of `PLL_Model`.
 	 * @param string    $filter         Partial name of the current filter.
@@ -83,7 +83,7 @@ class PLL_Links_Directory_Rules {
 	/**
 	 * Returns the rules modified by the instance.
 	 *
-	 * @since 3.9.4
+	 * @since 4.0
 	 *
 	 * @return string[]
 	 */
@@ -122,7 +122,7 @@ class PLL_Links_Directory_Rules {
 	/**
 	 * Tells if Polylang should add rewrite rules for translated post types and taxonomies to allow canonical redirection.
 	 *
-	 * @since 3.9.4
+	 * @since 4.0
 	 *
 	 * @return bool
 	 */
@@ -134,7 +134,7 @@ class PLL_Links_Directory_Rules {
 	 * Tells if Polylang should add rewrite rules to filter by language.
 	 * This also sets the `$archive_post_type` property to the post type detected in the rule if it's an archive rule.
 	 *
-	 * @since 3.9.4
+	 * @since 4.0
 	 *
 	 * @return bool
 	 */
@@ -158,7 +158,7 @@ class PLL_Links_Directory_Rules {
 	 * Tells if the given rule corresponds to a custom post type archive page.
 	 * This also sets the `$archive_post_type` property to the post type detected in the rule if it's an archive rule.
 	 *
-	 * @since 3.9.4
+	 * @since 4.0
 	 *
 	 * @return bool
 	 */
@@ -206,7 +206,7 @@ class PLL_Links_Directory_Rules {
 	/**
 	 * Tells if Polylang is allowed to modify the rewrite rule.
 	 *
-	 * @since 3.9.4
+	 * @since 4.0
 	 *
 	 * @return bool
 	 */
@@ -227,7 +227,7 @@ class PLL_Links_Directory_Rules {
 	/**
 	 * Adds language rule to the given array of rules..
 	 *
-	 * @since 3.9.4
+	 * @since 4.0
 	 *
 	 * @return void
 	 */

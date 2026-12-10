@@ -235,7 +235,7 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 	/**
 	 * Returns the pattern that matches the language slugs.
 	 *
-	 * @since 3.9.4
+	 * @since 4.0
 	 *
 	 * @return string
 	 */
