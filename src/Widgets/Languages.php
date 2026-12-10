@@ -170,7 +170,7 @@ class Languages extends WP_Widget {
 	 * @since 3.9
 	 *
 	 * @param array $instance Current settings.
-	 * @return null
+	 * @return void
 	 *
 	 * @phpstan-param NewInstance|OldInstance $instance
 	 */
@@ -201,7 +201,6 @@ class Languages extends WP_Widget {
 		}
 
 		echo '</tbody></table>';
-		return null;
 	}
 
 	/**

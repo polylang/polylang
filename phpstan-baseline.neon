@@ -55,42 +55,6 @@ parameters:
 			path: src/Model/Languages.php
 
 		-
-			message: '#^Offset ''case'' might not exist on non\-empty\-array\{case\?\: non\-empty\-list\<array\{int, bool\|float\|int\|string\}\>, in\?\: non\-empty\-list\<int\>\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: src/Model/Languages.php
-
-		-
-			message: '#^Offset ''id'' might not exist on non\-empty\-array\{id\?\: non\-empty\-list\<int\<min, \-1\>\|int\<1, max\>\>, tt\?\: non\-empty\-list\<int\>\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: src/Model/Languages.php
-
-		-
-			message: '#^Offset ''in'' might not exist on non\-empty\-array\{case\?\: non\-empty\-list\<array\{int, bool\|float\|int\|string\}\>, in\?\: non\-empty\-list\<int\>\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: src/Model/Languages.php
-
-		-
-			message: '#^Offset ''t'' might not exist on non\-empty\-array\{t\?\: non\-empty\-list\<int\>, tt\?\: non\-empty\-list\<int\>\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: src/Model/Languages.php
-
-		-
-			message: '#^Offset ''tt'' might not exist on non\-empty\-array\{id\?\: non\-empty\-list\<int\<min, \-1\>\|int\<1, max\>\>, tt\?\: non\-empty\-list\<int\>\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: src/Model/Languages.php
-
-		-
-			message: '#^Offset ''tt'' might not exist on non\-empty\-array\{t\?\: non\-empty\-list\<int\>, tt\?\: non\-empty\-list\<int\>\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: src/Model/Languages.php
-
-		-
 			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, array\{PLL_Language_Factory, ''get''\} given\.$#'
 			identifier: argument.type
 			count: 1
@@ -961,31 +925,7 @@ parameters:
 			path: src/modules/sync/admin-sync.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: src/modules/sync/sync-metas.php
-
-		-
-			message: '#^Parameter \#1 \$array of function reset expects array\|object, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/modules/sync/sync-metas.php
-
-		-
 			message: '#^Parameter \#1 \$data of function maybe_serialize expects array\<mixed\>\|object\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/modules/sync/sync-metas.php
-
-		-
-			message: '#^Parameter \#1 \$data of function maybe_unserialize expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/modules/sync/sync-metas.php
-
-		-
-			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
 			count: 2
 			path: src/modules/sync/sync-metas.php
@@ -1201,7 +1141,7 @@ parameters:
 			path: src/settings/table-string.php
 
 		-
-			message: '#^Parameter \#1 \$text of function esc_html expects string, mixed given\.$#'
+			message: '#^Parameter \#1 \$text of function esc_html expects float|int|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/settings/view-languages.php

@@ -18,6 +18,7 @@ defined( 'ABSPATH' ) || exit;
  *     id_column: non-empty-string,
  *     default_alias: non-empty-string
  * }
+ * @phpstan-type TaxonomyName lowercase-string&non-falsy-string
  */
 abstract class PLL_Translatable_Object {
 	/**
@@ -47,7 +48,7 @@ abstract class PLL_Translatable_Object {
 	 * @var string[]
 	 * @see PLL_Translatable_Object::get_object_term()
 	 *
-	 * @phpstan-var list<non-empty-string>
+	 * @phpstan-var list<TaxonomyName>
 	 */
 	protected $tax_to_cache = array();
 
@@ -56,7 +57,7 @@ abstract class PLL_Translatable_Object {
 	 *
 	 * @var string
 	 *
-	 * @phpstan-var non-empty-string
+	 * @phpstan-var TaxonomyName
 	 */
 	protected $tax_language;
 
