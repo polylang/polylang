@@ -54,6 +54,37 @@ class Media_Test extends PLL_UnitTestCase {
 		wp_delete_attachment( $fr );
 	}
 
+	/**
+	 * @ticket #2065
+	 * @see https://github.com/polylang/polylang/issues/2065
+	 */
+	public function test_no_language_in_upload_params_of_media_attached_to_a_post() {
+		$this->pll_admin->pref_lang = self::$model->get_language( 'fr' );
+
+		$params = apply_filters( 'upload_post_params', array( 'post_id' => 12 ) );
+
+		$this->assertArrayNotHasKey( 'lang', $params );
+	}
+
+	/**
+	 * @ticket #2065
+	 * @see https://github.com/polylang/polylang/issues/2065
+	 *
+	 * @testWith ["post.php"]
+	 *           ["post-new.php"]
+	 *           ["site-editor.php"]
+	 *
+	 * @param string $pagenow Current admin page.
+	 */
+	public function test_no_language_in_upload_params_where_the_language_filter_is_hidden( $pagenow ) {
+		$GLOBALS['pagenow'] = $pagenow;
+
+		$filters_media = new PLL_Admin_Filters_Media( $this->pll_admin );
+
+		$this->assertFalse( has_filter( 'plupload_default_params', array( $filters_media, 'add_language_to_upload_params' ) ) );
+		$this->assertFalse( has_filter( 'upload_post_params', array( $filters_media, 'add_language_to_upload_params' ) ) );
+	}
+
 	public function test_media_translation_and_delete_attachment() {
 		$this->pll_admin->pref_lang = self::$model->get_language( 'en' );
 
