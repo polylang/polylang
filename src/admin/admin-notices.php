@@ -75,12 +75,8 @@ class PLL_Admin_Notices {
 	 */
 	public static function is_dismissed( $notice ) {
 		$dismissed = get_option( 'pll_dismissed_notices', array() );
-		$user_id   = get_current_user_id();
-
-		if ( empty( $user_id ) ) {
-			// Should not happen.
-			return true;
-		}
+		/** @phpstan-var positive-int $user_id */
+		$user_id = get_current_user_id();
 
 		// Handle legacy user meta
 		$dismissed_meta = get_user_meta( $user_id, 'pll_dismissed_notices', true );

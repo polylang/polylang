@@ -47,13 +47,14 @@ if ( ! function_exists( 'icl_get_languages' ) ) {
 	 *
 	 * @since 1.0
 	 *
-	 * @param string|array $args optional
+	 * @param string $args optional
 	 * @return array array of arrays per language
 	 */
 	function icl_get_languages( $args = '' ) {
-		$args = wp_parse_args( $args, array( 'skip_missing' => 0, 'orderby' => 'id', 'order' => 'ASC' ) );
+		/** @var string[] */
+		$args    = wp_parse_args( $args, array( 'skip_missing' => '0', 'orderby' => 'id', 'order' => 'ASC' ) );
 		$orderby = ( isset( $args['orderby'] ) && 'code' == $args['orderby'] ) ? 'slug' : ( isset( $args['orderby'] ) && 'name' == $args['orderby'] ? 'name' : 'id' );
-		$order = ( ! empty( $args['order'] ) && 'desc' == $args['order'] ) ? 'DESC' : 'ASC';
+		$order   = ( ! empty( $args['order'] ) && 'desc' == $args['order'] ) ? 'DESC' : 'ASC';
 
 		$arr = array();
 
@@ -83,7 +84,7 @@ if ( ! function_exists( 'icl_get_languages' ) ) {
 				'language_code'    => $lang->slug,
 				'country_flag_url' => $lang->get_display_flag_url(),
 				'url'              => ! empty( $url ) ? $url :
-					( empty( $args['link_empty_to'] ) || ! is_string( $args['link_empty_to'] ) ? $lang->get_home_url() :
+					( empty( $args['link_empty_to'] ) ? $lang->get_home_url() :
 					str_replace( '{$lang}', $lang->slug, $args['link_empty_to'] ) ),
 			);
 		}

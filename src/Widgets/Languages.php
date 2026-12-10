@@ -170,7 +170,7 @@ class Languages extends WP_Widget {
 	 * @since 3.9
 	 *
 	 * @param array $instance Current settings.
-	 * @return string|void
+	 * @return void
 	 *
 	 * @phpstan-param NewInstance|OldInstance $instance
 	 */

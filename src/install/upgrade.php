@@ -354,14 +354,11 @@ class PLL_Upgrade {
 		}
 
 		foreach ( $terms as $term ) {
-			if ( $term->term_id <= 0 ) {
-				// Should not happen.
-				continue;
-			}
+			/** @phpstan-var positive-int $term_id */
+			$term_id   = $term->term_id;
+			$fallbacks = get_term_meta( $term_id, 'fallback', true );
 
-			$fallbacks = get_term_meta( $term->term_id, 'fallback', true );
-
-			delete_term_meta( $term->term_id, 'fallback' );
+			delete_term_meta( $term_id, 'fallback' );
 
 			if ( empty( $fallbacks ) || ! is_array( $fallbacks ) ) {
 				// Empty or invalid value, should not happen.
@@ -375,7 +372,7 @@ class PLL_Upgrade {
 			/** @var string */
 			$description = maybe_serialize( $description );
 
-			wp_update_term( $term->term_id, 'language', array( 'description' => $description ) );
+			wp_update_term( $term_id, 'language', array( 'description' => $description ) );
 		}
 	}
 

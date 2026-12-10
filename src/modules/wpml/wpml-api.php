@@ -134,8 +134,8 @@ class PLL_WPML_API {
 	 *
 	 * @since 2.0
 	 *
-	 * @param mixed         $null Not used.
-	 * @param array| string $args See arguments of icl_get_languages().
+	 * @param mixed  $null Not used.
+	 * @param string $args See arguments of icl_get_languages().
 	 * @return array Array of arrays per language.
 	 */
 	public function wpml_active_languages( $null, $args = '' ) {
