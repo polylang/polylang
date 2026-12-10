@@ -186,7 +186,10 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 				continue;
 			}
 
-			$new_rules = ( new PLL_Links_Directory_Rules( $this->model, $filter, $this->always_rewrite, $slugs_pattern, $new_rules, $key, $rule ) )->get();
+			$new_rules = array_merge(
+				$new_rules,
+				( new PLL_Links_Directory_Rules( $this->model, $filter, $this->always_rewrite, $slugs_pattern, $key, $rule ) )->get()
+			);
 		}
 
 		// The home rewrite rule.

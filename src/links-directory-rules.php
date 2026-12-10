@@ -37,11 +37,6 @@ class PLL_Links_Directory_Rules {
 	private string $slugs_pattern;
 
 	/**
-	 * @var string[]
-	 */
-	private array $new_rules;
-
-	/**
 	 * @var string
 	 */
 	private string $key;
@@ -65,17 +60,15 @@ class PLL_Links_Directory_Rules {
 	 * @param string    $filter         Partial name of the current filter.
 	 * @param string[]  $always_rewrite The name of the rewrite rules to always modify.
 	 * @param string    $slugs_pattern  Pattern matching the language slugs.
-	 * @param string[]  $new_rules      Array of new rules.
 	 * @param string    $key            Array key of the rule.
 	 * @param string    $rule           Rule.
 	 */
-	public function __construct( PLL_Model $model, string $filter, array $always_rewrite, string $slugs_pattern, array $new_rules, string $key, string $rule ) {
+	public function __construct( PLL_Model $model, string $filter, array $always_rewrite, string $slugs_pattern, string $key, string $rule ) {
 		$this->model          = $model;
 		$this->options        = $model->options;
 		$this->filter         = $filter;
 		$this->always_rewrite = $always_rewrite;
 		$this->slugs_pattern  = $slugs_pattern;
-		$this->new_rules      = $new_rules;
 		$this->key            = $key;
 		$this->rule           = $rule;
 	}
@@ -88,21 +81,23 @@ class PLL_Links_Directory_Rules {
 	 * @return string[]
 	 */
 	public function get(): array {
+		$new_rules = array();
+
 		// Special case for translated post types and taxonomies to allow canonical redirection.
 		if ( $this->should_add_rules_for_canonical_redirections() ) {
 			if ( ! empty( $this->slugs_pattern ) && $this->should_modify_rewrite_rule() ) {
-				$this->add_language_rule();
+				$new_rules = $this->add_language_rule( $new_rules );
 			}
 		}
 		// Rewrite rules filtered by language.
 		elseif ( $this->should_add_rules_by_language() ) {
 			if ( $this->should_modify_rewrite_rule() ) {
 				if ( ! empty( $this->slugs_pattern ) ) {
-					$this->add_language_rule();
+					$new_rules = $this->add_language_rule( $new_rules );
 				}
 
 				if ( $this->options->get( 'hide_default' ) ) {
-					$this->new_rules[ $this->key ] = str_replace(
+					$new_rules[ $this->key ] = str_replace(
 						'?',
 						sprintf( '?lang=%s&', $this->options->get( 'default_lang' ) ),
 						$this->rule
@@ -110,13 +105,13 @@ class PLL_Links_Directory_Rules {
 				}
 
 				// No unmodified rules.
-				return $this->new_rules;
+				return $new_rules;
 			}
 		}
 
 		// Unmodified rule.
-		$this->new_rules[ $this->key ] = $this->rule;
-		return $this->new_rules;
+		$new_rules[ $this->key ] = $this->rule;
+		return $new_rules;
 	}
 
 	/**
@@ -229,16 +224,19 @@ class PLL_Links_Directory_Rules {
 	 *
 	 * @since 4.0
 	 *
-	 * @return void
+	 * @param string[] $new_rules Array of new rules.
+	 * @return string[]
 	 */
-	private function add_language_rule(): void {
+	private function add_language_rule( array $new_rules ): array {
 		global $wp_rewrite;
 
 		$new_key = $this->slugs_pattern . str_replace( $wp_rewrite->root, '', ltrim( $this->key, '^' ) );
-		$this->new_rules[ $new_key ] = str_replace(
+		$new_rules[ $new_key ] = str_replace(
 			array( '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '[1]', '?' ),
 			array( '[9]', '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '?lang=$matches[1]&' ),
 			$this->rule
 		);
+
+		return $new_rules;
 	}
 }
