@@ -170,15 +170,12 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 	 * @return string[] Modified rewrite rules.
 	 */
 	public function rewrite_rules( $rules ) {
-		global $wp_rewrite;
-
 		if ( ! $this->model->has_languages() ) {
 			return $rules;
 		}
 
-		$slugs_pattern = $this->get_language_slugs_pattern();
-		$filter        = str_replace( '_rewrite_rules', '', (string) current_filter() );
-		$new_rules     = array();
+		$rules_instance = new PLL_Links_Directory_Rules( $this->model, $this->always_rewrite );
+		$new_rules      = array();
 
 		foreach ( $rules as $key => $rule ) {
 			if ( ! is_string( $rule ) || ! is_string( $key ) ) {
@@ -186,16 +183,11 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 				continue;
 			}
 
-			$new_rules = array_merge(
-				$new_rules,
-				( new PLL_Links_Directory_Rules( $this->model, $filter, $this->always_rewrite, $slugs_pattern, $key, $rule ) )->get()
-			);
+			$new_rules = array_merge( $new_rules, $rules_instance->get( $key, $rule ) );
 		}
 
 		// The home rewrite rule.
-		if ( 'root' == $filter && ! empty( $slugs_pattern ) ) {
-			$new_rules[ $slugs_pattern . '?$' ] = $wp_rewrite->index . '?lang=$matches[1]';
-		}
+		$new_rules = array_merge( $new_rules, $rules_instance->maybe_get_home_rule() );
 
 		return $new_rules;
 	}
@@ -233,34 +225,5 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 		}
 
 		return $filters;
-	}
-
-	/**
-	 * Returns the pattern that matches the language slugs.
-	 *
-	 * @since 4.0
-	 *
-	 * @return string
-	 */
-	protected function get_language_slugs_pattern(): string {
-		global $wp_rewrite;
-
-		$languages = $this->model->get_languages_list( array( 'fields' => 'slug' ) );
-
-		if ( $this->options->get( 'hide_default' ) ) {
-			$languages = array_diff( $languages, array( $this->options->get( 'default_lang' ) ) );
-		}
-
-		if ( empty( $languages ) ) {
-			return '';
-		}
-
-		$pattern = $wp_rewrite->root;
-
-		if ( ! $this->options->get( 'rewrite' ) ) {
-			$pattern .= 'language/';
-		}
-
-		return $pattern . '(' . implode( '|', $languages ) . ')/';
 	}
 }
