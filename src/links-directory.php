@@ -159,7 +159,7 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 	}
 
 	/**
-	 * The rewrite rules !
+	 * The rewrite rules!
 	 *
 	 * Always make sure that the default language is at the end in case the language information is hidden for default language.
 	 * Thanks to brbrbr http://wordpress.org/support/topic/plugin-polylang-rewrite-rules-not-correct.
@@ -171,28 +171,11 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 	 */
 	public function rewrite_rules( $rules ) {
 		if ( ! $this->model->has_languages() ) {
-
 			return $rules;
 		}
 
-		global $wp_rewrite;
-
-		$languages = $this->model->get_languages_list( array( 'fields' => 'slug' ) );
-
-		if ( $this->options['hide_default'] ) {
-			$languages = array_diff( $languages, array( $this->options['default_lang'] ) );
-		}
-
-		if ( ! empty( $languages ) ) {
-			$slug = $wp_rewrite->root . ( $this->options['rewrite'] ? '' : 'language/' ) . '(' . implode( '|', $languages ) . ')/';
-		}
-
-		// For custom post type archives.
-		$cpts = array_intersect( $this->model->get_translated_post_types(), get_post_types( array( '_builtin' => false ) ) );
-		$cpts = $cpts ? '#post_type=(' . implode( '|', $cpts ) . ')#' : '';
-
-		$filter   = str_replace( '_rewrite_rules', '', (string) current_filter() );
-		$newrules = array();
+		$rules_instance = new PLL_Links_Directory_Rules( $this->model, $this->always_rewrite );
+		$new_rules      = array();
 
 		foreach ( $rules as $key => $rule ) {
 			if ( ! is_string( $rule ) || ! is_string( $key ) ) {
@@ -200,63 +183,13 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 				continue;
 			}
 
-			// Special case for translated post types and taxonomies to allow canonical redirection.
-			if ( $this->options['force_lang'] && in_array( $filter, array_merge( $this->model->get_translated_post_types(), $this->model->get_translated_taxonomies() ) ) ) {
-
-				/**
-				 * Filters the rewrite rules to modify.
-				 *
-				 * @since 1.9.1
-				 *
-				 * @param bool        $modify  Whether to modify or not the rule, defaults to true.
-				 * @param array       $rule    Original rewrite rule.
-				 * @param string      $filter  Current set of rules being modified.
-				 * @param string|bool $archive Custom post post type archive name or false if it is not a cpt archive.
-				 */
-				if ( isset( $slug ) && apply_filters( 'pll_modify_rewrite_rule', true, array( $key => $rule ), $filter, false ) ) {
-					$newrules[ $slug . str_replace( $wp_rewrite->root, '', ltrim( $key, '^' ) ) ] = str_replace(
-						array( '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '[1]', '?' ),
-						array( '[9]', '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '?lang=$matches[1]&' ),
-						$rule
-					); // Should be enough!
-				}
-
-				$newrules[ $key ] = $rule;
-			}
-
-			// Rewrite rules filtered by language.
-			elseif ( in_array( $filter, $this->always_rewrite ) || in_array( $filter, $this->model->get_filtered_taxonomies() ) || ( $cpts && preg_match( $cpts, $rule, $matches ) && ! strpos( $rule, 'name=' ) ) || ( 'rewrite_rules_array' != $filter && $this->options['force_lang'] ) ) {
-
-				/** This filter is documented in src/links-directory.php */
-				if ( apply_filters( 'pll_modify_rewrite_rule', true, array( $key => $rule ), $filter, empty( $matches[1] ) ? false : $matches[1] ) ) {
-					if ( isset( $slug ) ) {
-						$newrules[ $slug . str_replace( $wp_rewrite->root, '', ltrim( $key, '^' ) ) ] = str_replace(
-							array( '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '[1]', '?' ),
-							array( '[9]', '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '?lang=$matches[1]&' ),
-							$rule
-						); // Should be enough!
-					}
-
-					if ( $this->options['hide_default'] ) {
-						$newrules[ $key ] = str_replace( '?', '?lang=' . $this->options['default_lang'] . '&', $rule );
-					}
-				} else {
-					$newrules[ $key ] = $rule;
-				}
-			}
-
-			// Unmodified rules.
-			else {
-				$newrules[ $key ] = $rule;
-			}
+			$new_rules = array_merge( $new_rules, $rules_instance->get( $key, $rule ) );
 		}
 
 		// The home rewrite rule.
-		if ( 'root' == $filter && isset( $slug ) ) {
-			$newrules[ $slug . '?$' ] = $wp_rewrite->index . '?lang=$matches[1]';
-		}
+		$new_rules = array_merge( $new_rules, $rules_instance->maybe_get_home_rule() );
 
-		return $newrules;
+		return $new_rules;
 	}
 
 	/**
