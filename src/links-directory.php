@@ -159,7 +159,7 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 	}
 
 	/**
-	 * The rewrite rules !
+	 * The rewrite rules!
 	 *
 	 * Always make sure that the default language is at the end in case the language information is hidden for default language.
 	 * Thanks to brbrbr http://wordpress.org/support/topic/plugin-polylang-rewrite-rules-not-correct.
