@@ -1,0 +1,1 @@
+* Fix: use the language from the requested URL for translated custom post type archives during canonical URL processing #2005
