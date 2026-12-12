@@ -105,11 +105,11 @@ class PLL_Frontend extends PLL_Base {
 		 * Static front page and page for posts.
 		 *
 		 * Early instantiated to be able to correctly initialize language properties.
-		 * Also loaded in customizer preview, directly reading the request as we act before WP.
+		 * Always instantiated, even when the front page displays posts, so that
+		 * switching to a blog with a static front page refreshes the static page
+		 * IDs instead of caching `page_on_front = 0` for its languages.
 		 */
-		if ( 'page' === get_option( 'show_on_front' ) || ( isset( $_REQUEST['wp_customize'] ) && 'on' === $_REQUEST['wp_customize'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			$this->static_pages = new PLL_Frontend_Static_Pages( $this );
-		}
+		$this->static_pages = new PLL_Frontend_Static_Pages( $this );
 
 		$this->model->set_languages_ready();
 	}

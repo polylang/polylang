@@ -65,11 +65,13 @@ class PLL_REST_Request extends PLL_Base {
 	public function __construct( &$links_model ) {
 		parent::__construct( $links_model );
 
-		// Static front page and page for posts.
-		// Early instantiated to be able to correctly initialize language properties.
-		if ( 'page' === get_option( 'show_on_front' ) ) {
-			$this->static_pages = new PLL_Static_Pages( $this );
-		}
+		/*
+		 * Static front page and page for posts.
+		 * Early instantiated to be able to correctly initialize language properties.
+		 * Always instantiated, even when the front page displays posts, so that
+		 * switching to a blog with a static front page refreshes the static page IDs.
+		 */
+		$this->static_pages = new PLL_Static_Pages( $this );
 
 		$this->model->set_languages_ready();
 	}
