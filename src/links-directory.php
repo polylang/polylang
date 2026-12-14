@@ -174,22 +174,8 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 			return $rules;
 		}
 
-		$rules_instance = new PLL_Links_Directory_Rules( $this->model, $this->always_rewrite );
-		$new_rules      = array();
-
-		foreach ( $rules as $key => $rule ) {
-			if ( ! is_string( $rule ) || ! is_string( $key ) ) {
-				// Protection against a bug in Sendinblue for WooCommerce. See: https://wordpress.org/support/topic/bug-introduced-in-rewrite-rules/
-				continue;
-			}
-
-			$new_rules = array_merge( $new_rules, $rules_instance->get( $key, $rule ) );
-		}
-
-		// The home rewrite rule.
-		$new_rules = array_merge( $new_rules, $rules_instance->maybe_get_home_rule() );
-
-		return $new_rules;
+		$rules_instance = new PLL_Links_Directory_Rules( $rules, $this->model, $this->always_rewrite );
+		return $rules_instance->get();
 	}
 
 	/**

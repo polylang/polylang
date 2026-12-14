@@ -12,6 +12,11 @@ use WP_Syntex\Polylang\Options\Options;
  */
 class PLL_Links_Directory_Rules {
 	/**
+	 * @var string[]
+	 */
+	private array $rules;
+
+	/**
 	 * @var PLL_Model
 	 */
 	private PLL_Model $model;
@@ -35,16 +40,17 @@ class PLL_Links_Directory_Rules {
 	 * @var string
 	 */
 	private string $slugs_pattern;
-
 	/**
 	 * Constructor.
 	 *
 	 * @since 4.0
 	 *
+	 * @param string[]  $rules          Rewrite rules.
 	 * @param PLL_Model $model          Instance of `PLL_Model`.
 	 * @param string[]  $always_rewrite The name of the rewrite rules to always modify.
 	 */
-	public function __construct( PLL_Model $model, array $always_rewrite ) {
+	public function __construct( array $rules, PLL_Model $model, array $always_rewrite ) {
+		$this->rules          = $rules;
 		$this->model          = $model;
 		$this->options        = $model->options;
 		$this->always_rewrite = $always_rewrite;
@@ -57,61 +63,57 @@ class PLL_Links_Directory_Rules {
 	 *
 	 * @since 4.0
 	 *
-	 * @param string $key  Array key of the rule.
-	 * @param string $rule Rule.
 	 * @return string[]
-	 */
-	public function get( string $key, string $rule ): array {
-		$new_rules = array();
-
-		// Special case for translated post types and taxonomies to allow canonical redirection.
-		if ( $this->should_add_rules_for_canonical_redirections() ) {
-			if ( ! empty( $this->slugs_pattern ) && $this->should_modify_rewrite_rule( $key, $rule ) ) {
-				$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
-			}
-		}
-		// Rewrite rules filtered by language, depending on the current filter.
-		elseif ( $this->should_add_rules_from_filter() ) {
-			if ( $this->should_modify_rewrite_rule( $key, $rule ) ) {
-				$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
-				$new_rules = $this->add_default_language_rule( $new_rules, $key, $rule );
-				// Return here, no unmodified rule.
-				return $new_rules;
-			}
-		} else {
-			$archive_post_type = $this->get_post_type_from_archive_rule( $rule );
-
-			// Rewrite rules filtered by language, depending on the current post type.
-			if ( ! empty( $archive_post_type ) && $this->should_modify_rewrite_rule( $key, $rule, $archive_post_type ) ) {
-				$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
-				$new_rules = $this->add_default_language_rule( $new_rules, $key, $rule );
-				// Return here, no unmodified rule.
-				return $new_rules;
-			}
-		}
-
-		// Unmodified rule.
-		$new_rules[ $key ] = $rule;
-		return $new_rules;
-	}
-
-	/**
-	 * Returns the home rule if it should be modified.
 	 *
-	 * @since 4.0
-	 *
-	 * @return string[]
+	 * @phpstan-return array<string, string>
 	 */
-	public function maybe_get_home_rule(): array {
+	public function get(): array {
 		global $wp_rewrite;
 
-		if ( 'root' == $this->filter && ! empty( $this->slugs_pattern ) ) {
-			return array(
-				$this->slugs_pattern . '?$' => $wp_rewrite->index . '?lang=$matches[1]',
-			);
+		$new_rules = array();
+
+		foreach ( $this->rules as $key => $rule ) {
+			if ( ! is_string( $rule ) || ! is_string( $key ) ) {
+				// Protection against a bug in Sendinblue for WooCommerce. See: https://wordpress.org/support/topic/bug-introduced-in-rewrite-rules/
+				continue;
+			}
+
+			// Special case for translated post types and taxonomies to allow canonical redirection.
+			if ( $this->should_add_rules_for_canonical_redirections() ) {
+				if ( ! empty( $this->slugs_pattern ) && $this->should_modify_rewrite_rule( $key, $rule ) ) {
+					$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
+				}
+			}
+			// Rewrite rules filtered by language, depending on the current filter.
+			elseif ( $this->should_add_rules_from_filter() ) {
+				if ( $this->should_modify_rewrite_rule( $key, $rule ) ) {
+					$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
+					$new_rules = $this->add_default_language_rule( $new_rules, $key, $rule );
+					// Return here, no unmodified rule.
+					continue;
+				}
+			} else {
+				$archive_post_type = $this->get_post_type_from_archive_rule( $rule );
+
+				// Rewrite rules filtered by language, depending on the current post type.
+				if ( ! empty( $archive_post_type ) && $this->should_modify_rewrite_rule( $key, $rule, $archive_post_type ) ) {
+					$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
+					$new_rules = $this->add_default_language_rule( $new_rules, $key, $rule );
+					// Return here, no unmodified rule.
+					continue;
+				}
+			}
+
+			// Unmodified rule.
+			$new_rules[ $key ] = $rule;
 		}
 
-		return array();
+		// The home rewrite rule.
+		if ( 'root' == $this->filter && ! empty( $this->slugs_pattern ) ) {
+			$new_rules[ $this->slugs_pattern . '?$' ] = $wp_rewrite->index . '?lang=$matches[1]';
+		}
+
+		return $new_rules;
 	}
 
 	/**
