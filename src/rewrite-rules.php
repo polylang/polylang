@@ -87,8 +87,11 @@ class PLL_Rewrite_Rules {
 			// Rewrite rules filtered by language, depending on the current filter.
 			elseif ( $this->should_add_rules_from_filter() ) {
 				if ( $this->should_modify_rewrite_rule( $key, $rule ) ) {
-					$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
-					$new_rules = $this->add_default_language_rule( $new_rules, $key, $rule );
+					$new_rules = $this->add_default_language_rule(
+						$this->add_language_rule( $new_rules, $key, $rule ),
+						$key,
+						$rule
+					);
 					// Return here, no unmodified rule.
 					continue;
 				}
@@ -97,8 +100,11 @@ class PLL_Rewrite_Rules {
 
 				// Rewrite rules filtered by language, depending on the current post type.
 				if ( ! empty( $archive_post_type ) && $this->should_modify_rewrite_rule( $key, $rule, $archive_post_type ) ) {
-					$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
-					$new_rules = $this->add_default_language_rule( $new_rules, $key, $rule );
+					$new_rules = $this->add_default_language_rule(
+						$this->add_language_rule( $new_rules, $key, $rule ),
+						$key,
+						$rule
+					);
 					// Return here, no unmodified rule.
 					continue;
 				}
