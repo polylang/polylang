@@ -6,11 +6,11 @@
 use WP_Syntex\Polylang\Options\Options;
 
 /**
- * Applies modifications to rewrite rules.
+ * Applies modifications to rewrite rules when the language is determined by the directory slug in URL.
  *
  * @since 4.0
  */
-class PLL_Links_Directory_Rules {
+class PLL_Directory_Rewrite_Rules {
 	/**
 	 * @var string[]
 	 */
