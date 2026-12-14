@@ -73,16 +73,20 @@ class PLL_Links_Directory_Rules {
 		// Rewrite rules filtered by language, depending on the current filter.
 		elseif ( $this->should_add_rules_from_filter() ) {
 			if ( $this->should_modify_rewrite_rule( $key, $rule ) ) {
+				$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
+				$new_rules = $this->add_default_language_rule( $new_rules, $key, $rule );
 				// Return here, no unmodified rule.
-				return $this->maybe_add_language_rules( $new_rules, $key, $rule );
+				return $new_rules;
 			}
 		} else {
 			$archive_post_type = $this->get_post_type_from_archive_rule( $rule );
 
 			// Rewrite rules filtered by language, depending on the current post type.
 			if ( ! empty( $archive_post_type ) && $this->should_modify_rewrite_rule( $key, $rule, $archive_post_type ) ) {
+				$new_rules = $this->add_language_rule( $new_rules, $key, $rule );
+				$new_rules = $this->add_default_language_rule( $new_rules, $key, $rule );
 				// Return here, no unmodified rule.
-				return $this->maybe_add_language_rules( $new_rules, $key, $rule );
+				return $new_rules;
 			}
 		}
 
@@ -259,6 +263,10 @@ class PLL_Links_Directory_Rules {
 	private function add_language_rule( array $rules, string $key, string $rule ): array {
 		global $wp_rewrite;
 
+		if ( empty( $this->slugs_pattern ) ) {
+			return $rules;
+		}
+
 		$new_key = $this->slugs_pattern . str_replace( $wp_rewrite->root, '', ltrim( $key, '^' ) );
 		$rules[ $new_key ] = str_replace(
 			array( '[8]', '[7]', '[6]', '[5]', '[4]', '[3]', '[2]', '[1]', '?' ),
@@ -270,7 +278,7 @@ class PLL_Links_Directory_Rules {
 	}
 
 	/**
-	 * Maybe adds language rules to the given array of rules.
+	 * Adds the language rule for the default language.
 	 *
 	 * @since 4.0
 	 *
@@ -279,18 +287,16 @@ class PLL_Links_Directory_Rules {
 	 * @param string   $rule  Rule.
 	 * @return string[]
 	 */
-	private function maybe_add_language_rules( array $rules, string $key, string $rule ): array {
-		if ( ! empty( $this->slugs_pattern ) ) {
-			$rules = $this->add_language_rule( $rules, $key, $rule );
+	private function add_default_language_rule( array $rules, string $key, string $rule ): array {
+		if ( ! $this->options->get( 'hide_default' ) ) {
+			return $rules;
 		}
 
-		if ( $this->options->get( 'hide_default' ) ) {
-			$rules[ $key ] = str_replace(
-				'?',
-				sprintf( '?lang=%s&', $this->options->get( 'default_lang' ) ),
-				$rule
-			);
-		}
+		$rules[ $key ] = str_replace(
+			'?',
+			sprintf( '?lang=%s&', $this->options->get( 'default_lang' ) ),
+			$rule
+		);
 
 		return $rules;
 	}
