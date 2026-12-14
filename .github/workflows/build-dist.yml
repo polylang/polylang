@@ -19,12 +19,13 @@ permissions:
 
 jobs:
   build:
-    permissions:
-      contents: read
-      actions: write
-      pull-requests: write
-    uses: polylang/actions/.github/workflows/build-dist.yml@feat/reusable-build-dist-workflow
-    with:
-      restrict-to-members: true
-    secrets:
-      composer-auth: ${{ secrets.GH_COMPOSER_AUTH }}
+    if: >-
+      github.event_name != 'issue_comment' ||
+      github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      - uses: polylang/actions/build-zip@feat/reusable-build-dist-workflow
+        with:
+          restrict-to-members: true
+        env:
+          COMPOSER_AUTH: ${{ secrets.GH_COMPOSER_AUTH }}
