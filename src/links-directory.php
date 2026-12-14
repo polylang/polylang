@@ -174,8 +174,7 @@ class PLL_Links_Directory extends PLL_Links_Permalinks {
 			return $rules;
 		}
 
-		$rules_instance = new PLL_Links_Directory_Rules( $rules, $this->model, $this->always_rewrite );
-		return $rules_instance->get();
+		return ( new PLL_Links_Directory_Rules( $rules, $this->model, $this->always_rewrite ) )->get();
 	}
 
 	/**
