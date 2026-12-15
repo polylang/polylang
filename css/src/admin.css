@@ -332,7 +332,7 @@ td.column-default_lang .icon-default-lang:before,
 }
 
 #wpadminbar #wp-admin-bar-languages .ab-icon svg {
-	margin: 2px 0px 2px 5px;
+	margin: 2px 0px 2px 2px;
 }
 
 #wp-admin-bar-languages.pll-filtered-languages {
@@ -509,6 +509,6 @@ body.rtl .polylang-language-switcher-widget-content th {
 
 	#wpadminbar #wp-admin-bar-languages .ab-icon svg {
 		width: 30px;
-		margin-left: -5px;
+		margin-left: -7px;
 	}
 }
