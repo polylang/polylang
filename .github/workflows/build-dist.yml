@@ -24,7 +24,7 @@ jobs:
       github.event.issue.pull_request
     runs-on: ubuntu-latest
     steps:
-      - uses: polylang/actions/build-zip@feat/reusable-build-dist-workflow
+      - uses: polylang/actions/build-zip@main
         with:
           restrict-to-members: true
         env:
