@@ -144,7 +144,7 @@ abstract class PLL_Admin_Base extends PLL_Base {
 				 * Ex: a user with `manage_translations` will still be able to access the Translations page, even if the
 				 * main menu has `manage_options`.
 				 */
-				add_menu_page( $title, __( 'Languages', 'polylang' ), $capa, $parent, '__return_null', 'dashicons-translation' );
+				add_menu_page( $title, __( 'Languages', 'polylang' ), $capa, $parent, '__return_null', $this->get_pll_pictogram() );
 				$admin_page_hooks[ $parent ] = self::SCREEN_PREFIX; // Hack to avoid the localization of the hook name. See: https://core.trac.wordpress.org/ticket/18857
 			}
 

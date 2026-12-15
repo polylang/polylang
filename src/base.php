@@ -236,4 +236,38 @@ abstract class PLL_Base {
 
 		return $count > $floor;
 	}
+
+	/**
+	 * Loads `polylang-picto.svg` from the plugin root.
+	 *
+	 * When used as an admin menu icon, WordPress recolors `fill="…"` attributes in wp-admin/js/svg-painter.js:
+	 * use black fills in the SVG file, avoid `fill="none"` and strokes for menu-compatible artwork.
+	 *
+	 * @since 4.0
+	 *
+	 * @param bool $base64 Optional. When true (default), returns a `data:image/svg+xml;base64,…` string suitable for `add_menu_page()`
+	 *                               and other admin `background-image` icons. When false, returns raw SVG markup (e.g. inline in HTML).
+	 * @return string Base64 data URI, SVG markup, or `dashicons-translation` if the pictogram cannot be loaded.
+	 */
+	public function get_pll_pictogram( $base64 = true ) {
+		$file = POLYLANG_ROOT_DIR . '/polylang-picto.svg';
+
+		if ( ! is_readable( $file ) ) {
+			// Bundled asset missing or not readable: keep a recognizable admin menu icon.
+			return 'dashicons-translation';
+		}
+
+		$svg = file_get_contents( $file );
+
+		if ( false === $svg || '' === $svg ) {
+			return 'dashicons-translation';
+		}
+
+		if ( ! $base64 ) {
+			return $svg;
+		}
+
+		// Admin menu icons must use this prefix; WordPress recolors fills via wp-admin/js/svg-painter.js.
+		return 'data:image/svg+xml;base64,' . base64_encode( $svg );
+	}
 }
