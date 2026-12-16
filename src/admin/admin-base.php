@@ -509,19 +509,10 @@ abstract class PLL_Admin_Base extends PLL_Base {
 	 * @return void
 	 */
 	public function admin_bar_menu( $wp_admin_bar ) {
-		// Show the pictogram as inline SVG so it follows admin bar colors; otherwise use the dashicon fallback from get_pll_pictogram().
-		$svg = $this->get_pll_pictogram( false );
-
-		if ( str_starts_with( ltrim( $svg ), '<svg' ) ) {
-			$flag = '<span class="ab-icon">' . $svg . '</span>';
-		} else {
-			$flag = '<span class="ab-icon dashicons ' . $svg . '"></span>';
-		}
-
 		$all_item = (object) array(
 			'slug' => 'all',
 			'name' => __( 'Show all languages', 'polylang' ),
-			'flag' => $flag,
+			'flag' => '<span class="ab-icon">' . $this->get_pll_pictogram( false ) . '</span>',
 		);
 
 		$selected = empty( $this->filter_lang ) ? $all_item : $this->filter_lang;
