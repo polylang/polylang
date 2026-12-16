@@ -3,6 +3,7 @@
  * @package Polylang
  */
 
+use WP_Syntex\Polylang\Assets\Polylang_Pictogram;
 use WP_Syntex\Polylang\Capabilities\Capabilities;
 
 /**
@@ -503,8 +504,7 @@ abstract class PLL_Admin_Base extends PLL_Base {
 	/**
 	 * Adds the languages list in admin bar for the admin languages filter.
 	 *
-	 * The root item shows the Polylang pictogram as inline SVG inside `.ab-icon`
-	 * {@see PLL_Pictogram::get_svg()}.
+	 * The root item uses {@see Polylang_Pictogram::get_svg()} for the `flag` markup (pictogram in `.ab-icon`).
 	 *
 	 * @since 0.9
 	 *
@@ -515,7 +515,7 @@ abstract class PLL_Admin_Base extends PLL_Base {
 		$all_item = (object) array(
 			'slug' => 'all',
 			'name' => __( 'Show all languages', 'polylang' ),
-			'flag' => '<span class="ab-icon">' . Polylang_Pictogram::get_svg() . '</span>',
+			'flag' => Polylang_Pictogram::get_svg(),
 		);
 
 		$selected = empty( $this->filter_lang ) ? $all_item : $this->filter_lang;

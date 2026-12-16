@@ -3,6 +3,8 @@
  * @package Polylang
  */
 
+namespace WP_Syntex\Polylang\Assets;
+
 /**
  * Polylang brand pictogram for the WordPress admin (hardcoded SVG, no filesystem read).
  *
@@ -27,16 +29,16 @@ final class Polylang_Pictogram {
 	private function __construct() {}
 
 	/**
-	 * Returns raw SVG markup for inline use (e.g. admin bar inside `.ab-icon`).
+	 * Returns admin bar markup for the language filter root item (`flag` property).
 	 *
-	 * Uses `fill="currentColor"` so the pictogram follows admin bar link colors.
+	 * Wraps the pictogram in `.ab-icon` so it follows admin bar link colors (`fill="currentColor"`).
 	 *
 	 * @since 4.0
 	 *
-	 * @return string SVG markup.
+	 * @return string HTML: `<span class="ab-icon">` + SVG + `</span>`.
 	 */
 	public static function get_svg(): string {
-		return self::SVG;
+		return '<span class="ab-icon">' . self::SVG . '</span>';
 	}
 
 	/**
