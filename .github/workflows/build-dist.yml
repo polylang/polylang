@@ -1,0 +1,31 @@
+name: Build distribution ZIP
+
+on:
+  push:
+    branches: [master]
+
+  workflow_dispatch:
+
+  issue_comment:
+    types: [created]
+
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: read
+  actions: write
+  pull-requests: write
+
+jobs:
+  build:
+    if: >-
+      github.event_name != 'issue_comment' ||
+      github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      - uses: polylang/actions/build-zip@main
+        with:
+          restrict-to-members: true
+        env:
+          COMPOSER_AUTH: ${{ secrets.GH_COMPOSER_AUTH }}
