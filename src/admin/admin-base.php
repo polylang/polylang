@@ -144,7 +144,7 @@ abstract class PLL_Admin_Base extends PLL_Base {
 				 * Ex: a user with `manage_translations` will still be able to access the Translations page, even if the
 				 * main menu has `manage_options`.
 				 */
-				add_menu_page( $title, __( 'Languages', 'polylang' ), $capa, $parent, '__return_null', $this->get_pll_pictogram() );
+				add_menu_page( $title, __( 'Languages', 'polylang' ), $capa, $parent, '__return_null', Polylang_Pictogram::get_base64() );
 				$admin_page_hooks[ $parent ] = self::SCREEN_PREFIX; // Hack to avoid the localization of the hook name. See: https://core.trac.wordpress.org/ticket/18857
 			}
 
@@ -503,6 +503,9 @@ abstract class PLL_Admin_Base extends PLL_Base {
 	/**
 	 * Adds the languages list in admin bar for the admin languages filter.
 	 *
+	 * The root item shows the Polylang pictogram as inline SVG inside `.ab-icon`
+	 * {@see PLL_Pictogram::get_svg()}.
+	 *
 	 * @since 0.9
 	 *
 	 * @param WP_Admin_Bar $wp_admin_bar WP_Admin_Bar global object.
@@ -512,7 +515,7 @@ abstract class PLL_Admin_Base extends PLL_Base {
 		$all_item = (object) array(
 			'slug' => 'all',
 			'name' => __( 'Show all languages', 'polylang' ),
-			'flag' => '<span class="ab-icon">' . $this->get_pll_pictogram( false ) . '</span>',
+			'flag' => '<span class="ab-icon">' . Polylang_Pictogram::get_svg() . '</span>',
 		);
 
 		$selected = empty( $this->filter_lang ) ? $all_item : $this->filter_lang;
