@@ -19,11 +19,26 @@ test.describe.serial(
 		let navigation;
 
 		/**
+		 * @type {string}
+		 */
+		let initialTheme;
+
+		/**
 		 * Before all tests:
+		 *     - Activate Twenty Twenty-Five. Editor canvas metrics follow the
+		 *       active theme, and the snapshots were taken against that theme.
 		 *     - Create en_US, fr_FR and de_DE languages.
 		 *     - Create the main Navigation menu in English.
 		 */
 		test.beforeAll( async ( { requestUtils } ) => {
+			const [ activeTheme ] = await requestUtils.rest( {
+				path: '/wp/v2/themes',
+				params: { status: 'active' },
+			} );
+			initialTheme = activeTheme.stylesheet;
+
+			await requestUtils.activateTheme( 'twentytwentyfive' );
+
 			await createLanguage( requestUtils, 'en_US' );
 			await createLanguage( requestUtils, 'fr_FR' );
 			await createLanguage( requestUtils, 'de_DE' );
@@ -38,6 +53,7 @@ test.describe.serial(
 		 * Reset after all tests.
 		 */
 		test.afterAll( async ( { requestUtils } ) => {
+			await requestUtils.activateTheme( initialTheme );
 			await requestUtils.deleteAllMenus();
 			await deleteAllLanguages( requestUtils );
 		} );
@@ -325,6 +341,10 @@ const navigateToNavigationEditor = async ( admin, page, navigation ) => {
 		postId: navigation.id,
 		postType: 'wp_navigation',
 		canvas: 'edit',
+		// Skips editor.setPreferences(). On WP 7, core/preferences is registered
+		// by the site-editor module after window.wp.data exists, so dispatch()
+		// is still null and .set throws.
+		showWelcomeGuide: true,
 	} );
 
 	await expect( page.locator( 'iframe[name="editor-canvas"]' ) ).toBeVisible();

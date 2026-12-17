@@ -191,7 +191,7 @@ test.describe.serial( 'Strings translations', () => {
 			 * Steps:
 			 *     - Open the French post URL created in `beforeAll`.
 			 *     - Check that the document title includes the French site title (WordPress appends site name on singular views).
-			 *     - Check that the header site title block shows "polylang FR" (block themes: `header` + `.wp-block-site-title`).
+			 *     - Check that the header site title link shows "polylang FR".
 			 */
 			test( 'Blogname French translation appears on the frontend', async ( { page } ) => {
 				const response = await page.goto( frenchPostUrl );
@@ -200,11 +200,13 @@ test.describe.serial( 'Strings translations', () => {
 
 				await expect( page ).toHaveTitle( /polylang FR/ );
 
+				// Role locators ignore the second site title inside the navigation
+				// overlay (Ipsum keeps one in the header and one in the closed menu).
 				await expect(
-					page
-						.locator( 'header' )
-						.locator( '.wp-block-site-title' )
-						.getByText( 'polylang FR', { exact: true } )
+					page.getByRole( 'banner' ).getByRole( 'link', {
+						name: 'polylang FR',
+						exact: true,
+					} )
 				).toBeVisible();
 			} );
 		} );
