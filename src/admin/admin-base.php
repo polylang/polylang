@@ -3,6 +3,7 @@
  * @package Polylang
  */
 
+use WP_Syntex\Polylang\Assets\Polylang_Pictogram;
 use WP_Syntex\Polylang\Capabilities\Capabilities;
 
 /**
@@ -144,7 +145,7 @@ abstract class PLL_Admin_Base extends PLL_Base {
 				 * Ex: a user with `manage_translations` will still be able to access the Translations page, even if the
 				 * main menu has `manage_options`.
 				 */
-				add_menu_page( $title, __( 'Languages', 'polylang' ), $capa, $parent, '__return_null', 'dashicons-translation' );
+				add_menu_page( $title, __( 'Languages', 'polylang' ), $capa, $parent, '__return_null', Polylang_Pictogram::get_base64() );
 				$admin_page_hooks[ $parent ] = self::SCREEN_PREFIX; // Hack to avoid the localization of the hook name. See: https://core.trac.wordpress.org/ticket/18857
 			}
 
@@ -503,6 +504,8 @@ abstract class PLL_Admin_Base extends PLL_Base {
 	/**
 	 * Adds the languages list in admin bar for the admin languages filter.
 	 *
+	 * The root item uses {@see Polylang_Pictogram::get_svg()} for the `flag` markup (pictogram in `.ab-icon`).
+	 *
 	 * @since 0.9
 	 *
 	 * @param WP_Admin_Bar $wp_admin_bar WP_Admin_Bar global object.
@@ -512,7 +515,7 @@ abstract class PLL_Admin_Base extends PLL_Base {
 		$all_item = (object) array(
 			'slug' => 'all',
 			'name' => __( 'Show all languages', 'polylang' ),
-			'flag' => '<span class="ab-icon"></span>',
+			'flag' => Polylang_Pictogram::get_svg(),
 		);
 
 		$selected = empty( $this->filter_lang ) ? $all_item : $this->filter_lang;
