@@ -75,12 +75,19 @@ abstract class PLL_Canonical_UnitTestCase extends WP_Canonical_UnitTestCase {
 	 * @return string Either the canonical url, if redirected, or the inputted $test_url.
 	 */
 	public function get_canonical( $test_url ) {
+		// `PLL_Canonical::check_canonical_url()` can return `void`.
 		$pll_redirected_url = $this->pll_env->canonical->check_canonical_url( home_url( $test_url ), false );
 
 		if ( $pll_redirected_url && $pll_redirected_url !== $test_url ) {
 			return $pll_redirected_url;
 		}
 
-		return redirect_canonical( $pll_redirected_url, false );
+		// `redirect_canonical()` can return `null`.
+		$can_url = redirect_canonical( $test_url, false );
+		if ( $can_url ) {
+			return $can_url;
+		}
+
+		return $test_url; // No redirect will take place for this request.
 	}
 }
