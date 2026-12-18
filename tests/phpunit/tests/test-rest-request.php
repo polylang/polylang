@@ -139,6 +139,52 @@ class Rest_Request_Test extends PLL_UnitTestCase {
 	}
 
 	/**
+	 * @ticket #2065
+	 * @see https://github.com/polylang/polylang/issues/2065
+	 *
+	 * @testWith ["plupload_default_params"]
+	 *           ["upload_post_params"]
+	 *
+	 * @param string $filter Filter of the upload parameters.
+	 */
+	public function test_media_uploaded_from_media_library_gets_admin_filter_language( $filter ) {
+		wp_set_current_user( self::$administrator );
+
+		// Upload parameters prepared by the admin, with French selected in the language filter.
+		$options              = self::create_options( array( 'media_support' => true ) );
+		$model                = new PLL_Admin_Model( $options );
+		$links_model          = new PLL_Links_Default( $model );
+		$pll_admin            = new PLL_Admin( $links_model );
+		$pll_admin->pref_lang = $model->get_language( 'fr' );
+		new PLL_Admin_Filters_Media( $pll_admin );
+
+		// Since WP 7.2, the media screens send their upload parameters in the body of a REST request (see `routeBatch()` in media-upload-pipeline.js).
+		$params = apply_filters(
+			$filter,
+			array(
+				'action'  => 'upload-attachment',
+				'post_id' => 0,
+			)
+		);
+		unset( $params['action'], $params['post_id'] );
+
+		$pll_rest = ( new PLL_Context_Rest( array( 'options' => array( 'media_support' => true ) ) ) )->get();
+
+		// On multisite, `PLL_Multisites_TestCase::tear_down()` deletes the main site, which removes its upload folders, and `wp_upload_dir()` doesn't recreate them because of its static cache.
+		wp_mkdir_p( wp_upload_dir()['path'] );
+
+		$request = new WP_REST_Request( 'POST', '/wp/v2/media' );
+		$request->set_header( 'Content-Type', 'image/jpeg' );
+		$request->set_header( 'Content-Disposition', 'attachment; filename=image.jpg' );
+		$request->set_body( file_get_contents( __DIR__ . '/../data/image.jpg' ) );
+		$request->set_body_params( $params );
+		$response = $GLOBALS['wp_rest_server']->dispatch( $request );
+
+		$this->assertSame( 201, $response->get_status() );
+		$this->assertSame( 'fr', $pll_rest->model->post->get_language( $response->get_data()['id'] )->slug );
+	}
+
+	/**
 	 * Yields HTTP requests methods and routes.
 	 *
 	 * @return array $data {

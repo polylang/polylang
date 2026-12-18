@@ -1,0 +1,1 @@
+Fix media uploaded from the Media Library with WP 7.2 getting the default language instead of the language of the admin filter #2065 - PR#2068
