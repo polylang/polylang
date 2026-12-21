@@ -113,6 +113,24 @@ class PLL_Canonical {
 			}
 		}
 
+		if ( empty( $language ) && is_post_type_archive() ) {
+			$post_type = get_queried_object();
+
+			if ( $post_type instanceof WP_Post_Type && $this->model->is_translated_post_type( $post_type->name ) ) {
+				/*
+				 * For a translated custom post type archive, the language is encoded in the
+				 * requested URL. Do not fall back to the current language here, as it may
+				 * still reflect the visitor's previous language (e.g. from a cookie) and
+				 * would canonicalize a translated archive slug in the wrong language.
+				 */
+				$language_slug = $this->links_model->get_language_from_url( $requested_url );
+
+				if ( ! empty( $language_slug ) ) {
+					$language = $this->model->get_language( $language_slug );
+				}
+			}
+		}
+
 		if ( 3 === $this->options['force_lang'] ) {
 			$requested_host = wp_parse_url( $requested_url, PHP_URL_HOST );
 			foreach ( $this->options->get( 'domains' ) as $lang => $domain ) {

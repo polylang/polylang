@@ -311,6 +311,41 @@ class Canonical_Test extends PLL_Canonical_UnitTestCase {
 		);
 	}
 
+	/**
+	 * The language passed to the canonical filter for a translated CPT archive
+	 * must come from the requested URL, not from a stale current language.
+	 *
+	 * @ticket #2005
+	 * @see https://github.com/polylang/polylang/issues/2005
+	 */
+	public function test_custom_post_type_archive_language_comes_from_url() {
+		$detected_language = null;
+
+		// Simulate a current language left over from a previous visit.
+		add_action(
+			'pll_language_defined',
+			function () {
+				$this->pll_env->curlang = $this->pll_env->model->get_language( 'en' );
+			},
+			2
+		);
+
+		add_filter(
+			'pll_check_canonical_url',
+			function ( $redirect_url, $language ) use ( &$detected_language ) {
+				$detected_language = $language;
+				return $redirect_url;
+			},
+			10,
+			2
+		);
+
+		$this->assertCanonical( '/fr/pllcanonical/', '/fr/pllcanonical/' );
+
+		$this->assertInstanceOf( PLL_Language::class, $detected_language );
+		$this->assertSame( 'fr', $detected_language->slug );
+	}
+
 	public function test_custom_post_type_feed_with_incorrect_language() {
 		$this->assertCanonical( '/fr/pllcanonical/custom-post/feed/', '/en/pllcanonical/custom-post/feed/' );
 	}
