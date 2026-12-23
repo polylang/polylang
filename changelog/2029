@@ -1,0 +1,1 @@
+* Fix: refresh static front page IDs when switching blogs so a cold languages cache is not built from the origin blog's front page #2029

@@ -65,6 +65,10 @@ class PLL_Frontend_Static_Pages extends PLL_Static_Pages {
 	 * @return void
 	 */
 	public function pll_home_requested() {
+		if ( empty( $this->curlang ) ) {
+			return;
+		}
+
 		set_query_var( 'page_id', $this->curlang->page_on_front );
 	}
 

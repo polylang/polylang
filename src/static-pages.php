@@ -48,6 +48,14 @@ class PLL_Static_Pages {
 
 		$this->init();
 
+		/*
+		 * Refresh the static page IDs as soon as the blog is switched, before anything
+		 * can rebuild the switched-to blog's languages list from the origin blog's IDs.
+		 * `translate_page_id()` returns the raw option while `switch_blog` is running,
+		 * so `init()` reads the new blog's real values.
+		 */
+		add_action( 'switch_blog', array( $this, 'init' ), -100 );
+
 		add_filter( 'pll_additional_language_data', array( $this, 'set_static_pages' ), 5, 2 ); // Before PLL_Links_Model.
 
 		// Clean the languages cache when editing page of front, page for posts.

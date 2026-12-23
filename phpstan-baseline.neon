@@ -657,7 +657,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$page_on_front on PLL_Language\|null\.$#'
 			identifier: property.nonObject
-			count: 2
+			count: 1
 			path: src/frontend/frontend-static-pages.php
 
 		-
