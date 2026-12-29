@@ -106,4 +106,39 @@ class Ajax_On_Front_Test extends PLL_Ajax_UnitTestCase {
 
 		return $provider;
 	}
+
+	public function test_action_scheduler_ajax_is_not_on_front() {
+		$previous_request = $_REQUEST;
+		$_REQUEST         = array( 'action' => 'as_async_request_queue_runner' );
+
+		add_filter( 'wp_doing_ajax', '__return_true' );
+
+		try {
+			$this->assertFalse( Polylang::is_ajax_on_front() );
+		} finally {
+			remove_filter( 'wp_doing_ajax', '__return_true' );
+			$_REQUEST = $previous_request;
+		}
+	}
+
+	public function test_switch_to_locale_keeps_switched_mofile_in_frontend_ajax() {
+		$old_locale_switcher           = $GLOBALS['wp_locale_switcher'];
+		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+
+		try {
+			$links_model       = self::$model->get_links_model();
+			$frontend          = new PLL_Frontend( $links_model );
+			$frontend->curlang = self::$model->get_language( 'en' );
+
+			$filters = new PLL_Frontend_Filters( $frontend );
+			$mofile  = WP_LANG_DIR . '/fr_FR.mo';
+
+			switch_to_locale( 'fr_FR' );
+			$this->assertSame( $mofile, $filters->load_textdomain_mofile( $mofile ) );
+			restore_current_locale();
+		} finally {
+			$GLOBALS['wp_locale_switcher'] = $old_locale_switcher;
+		}
+	}
 }
