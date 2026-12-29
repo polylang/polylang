@@ -210,6 +210,10 @@ class PLL_Frontend_Filters extends PLL_Filters {
 	 * @return string
 	 */
 	public function load_textdomain_mofile( $mofile ) {
+		if ( ! empty( $GLOBALS['wp_locale_switcher'] ) && is_locale_switched() ) {
+			return $mofile;
+		}
+
 		$user_locale = get_user_locale();
 		return str_replace( "{$user_locale}.mo", "{$this->curlang->locale}.mo", $mofile );
 	}
