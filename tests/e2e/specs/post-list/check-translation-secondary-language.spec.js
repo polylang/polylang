@@ -44,7 +44,7 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 	 * - The block editor opens with the language set to Français.
 	 * - The title field is visible and can be edited.
 	 */
-	test( 'The block editor opens for the FR translation', async ( { admin, page } ) => {
+	test( 'The block editor opens for the FR translation', async ( { admin, editor, page } ) => {
 		await admin.visitAdminPage( 'post.php', `post=${ englishPost.id }&action=edit` );
 
 		// Trigger navigation and wait for it to settle.
@@ -84,7 +84,10 @@ test.describe( 'Check Post language on Block Editor', { tag: [ '@pre-release' ] 
 		} );
 
 		// Slug in document settings (not getCurrentPost().slug on drafts).
-		await expect( page.getByRole( 'button', { name: 'Change link: my-fr-post' } ) ).toBeVisible();
+		// WP 7.2+: label "Slug" and value are separate nodes; a11y tree concatenates them.
+		await editor.openDocumentSettingsSidebar();
+		await expect( page.getByRole( 'button', { name: 'Edit Slug' } ) ).toBeVisible();
+		await expect( page.getByRole( 'tabpanel', { name: 'Post' } ) ).toContainText( 'my-fr-post' );
 
 		// No content is “orphaned” after the translation is created. The English and French posts are properly linked via the translation.
 		await admin.visitAdminPage( 'edit.php' );
