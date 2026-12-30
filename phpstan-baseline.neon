@@ -2,7 +2,7 @@ parameters:
 	ignoreErrors:
 		-
 			message: '#^@param array\<array\<string\>\|int\> \$tr does not accept actual type of parameter\: array\<mixed\>\.$#'
-			identifier: parameter.phpDocType
+			identifier: phpstanWP.hookDocs.paramType
 			count: 1
 			path: src/Model/Languages.php
 
@@ -98,7 +98,7 @@ parameters:
 
 		-
 			message: '#^@param PLL_Language \$pref_lang does not accept actual type of parameter\: PLL_Language\|false\.$#'
-			identifier: parameter.phpDocType
+			identifier: phpstanWP.hookDocs.paramType
 			count: 1
 			path: src/admin/admin-base.php
 
@@ -440,7 +440,7 @@ parameters:
 
 		-
 			message: '#^@param PLL_Language \$lang does not accept actual type of parameter\: PLL_Language\|false\.$#'
-			identifier: parameter.phpDocType
+			identifier: phpstanWP.hookDocs.paramType
 			count: 2
 			path: src/filters-links.php
 
@@ -830,7 +830,7 @@ parameters:
 
 		-
 			message: '#^@param string \$modified_url does not accept actual type of parameter\: string\|null\.$#'
-			identifier: parameter.phpDocType
+			identifier: phpstanWP.hookDocs.paramType
 			count: 1
 			path: src/links-permalinks.php
 
@@ -932,19 +932,19 @@ parameters:
 
 		-
 			message: '#^@param int \$from does not accept actual type of parameter\: int\|null\.$#'
-			identifier: parameter.phpDocType
+			identifier: phpstanWP.hookDocs.paramType
 			count: 1
 			path: src/modules/sync/sync-tax.php
 
 		-
 			message: '#^@param int \$to does not accept actual type of parameter\: int\|null\.$#'
-			identifier: parameter.phpDocType
+			identifier: phpstanWP.hookDocs.paramType
 			count: 1
 			path: src/modules/sync/sync-tax.php
 
 		-
 			message: '#^@param string \$lang does not accept actual type of parameter\: string\|null\.$#'
-			identifier: parameter.phpDocType
+			identifier: phpstanWP.hookDocs.paramType
 			count: 1
 			path: src/modules/sync/sync-tax.php
 
