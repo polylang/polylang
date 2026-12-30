@@ -1,0 +1,1 @@
+* Fix Action Scheduler AJAX requests being treated as frontend requests. #2077
