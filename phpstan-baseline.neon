@@ -547,6 +547,12 @@ parameters:
 			path: src/frontend/frontend-filters-links.php
 
 		-
+			message: '#^\@param PLL_Language \$lang does not accept actual type of parameter\: PLL_Language\|null\.$#'
+			identifier: phpstanWP.hookDocs.paramType
+			count: 1
+			path: src/frontend/frontend-filters-links.php
+
+		-
 			message: '#^Cannot access property \$slug on PLL_Language\|null\.$#'
 			identifier: property.nonObject
 			count: 1
