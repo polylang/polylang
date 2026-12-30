@@ -6,21 +6,20 @@
 namespace WP_Syntex\Polylang\Assets;
 
 /**
- * Polylang brand pictogram for the WordPress admin (hardcoded SVG, no filesystem read).
+ * Polylang brand pictogram for the WordPress admin.
+ *
+ * Reads the SVG from disk (no hardcoded markup).
  *
  * @since 4.0
  */
 final class Polylang_Pictogram {
 
 	/**
-	 * Inline SVG markup shared by admin contexts.
+	 * Absolute path to the pictogram SVG file.
 	 *
 	 * @var string
 	 */
-	private const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="1.47 2.81 46.05 55.25" aria-hidden="true">
-							<path fill-rule="evenodd" d="M29.1 58.06a27.625 27.625 0 0 1 0-55.25zm0-46.04a18.415 18.415 0 0 0 0 36.83z"/>
-							<path d="M29.1 12.02v23.75l.01 13.08c.57 0 1.13-.03 1.69-.08 6.59-.6 12.18-4.67 14.92-10.38a11.79 11.79 0 0 1-10.93-4.95 11.77 11.77 0 0 0 4.35-6.8c4.07 1.75 6.96 5.7 7.16 10.37.79-2.05 1.22-4.26 1.22-6.58 0-6.27-3.13-11.8-7.92-15.13a18.34 18.34 0 0 0-10.5-3.28M26.616 22.27a3.91 3.91 0 1 0-7.82 0 3.91 3.91 0 1 0 7.82 0"/>
-						</svg>';
+	private const FILE_PATH = \POLYLANG_ROOT_DIR . '/src/Assets/icons/polylang-pictogram.svg';
 
 	/**
 	 * Prevents instantiation; use static methods only.
@@ -37,7 +36,7 @@ final class Polylang_Pictogram {
 	 * @return string HTML: `<span class="ab-icon">` + SVG + `</span>`.
 	 */
 	public static function get_svg(): string {
-		return '<span class="ab-icon">' . self::SVG . '</span>';
+		return '<span class="ab-icon">' . self::get_markup() . '</span>';
 	}
 
 	/**
@@ -51,6 +50,19 @@ final class Polylang_Pictogram {
 	 * @return string `data:image/svg+xml;base64,…`
 	 */
 	public static function get_base64(): string {
-		return 'data:image/svg+xml;base64,' . base64_encode( self::SVG );
+		return 'data:image/svg+xml;base64,' . base64_encode( self::get_markup() );
+	}
+
+	/**
+	 * Reads the SVG file contents.
+	 *
+	 * @since 4.0
+	 *
+	 * @return string SVG markup, or an empty string if the file cannot be read.
+	 */
+	private static function get_markup(): string {
+		$svg = file_get_contents( self::FILE_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+
+		return is_string( $svg ) ? $svg : '';
 	}
 }
