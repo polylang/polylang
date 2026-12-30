@@ -5,6 +5,8 @@
 
 namespace WP_Syntex\Polylang\Assets;
 
+use WP_HTML_Tag_Processor;
+
 /**
  * Polylang brand pictogram for the WordPress admin.
  *
@@ -56,6 +58,10 @@ final class Polylang_Pictogram {
 	/**
 	 * Reads the SVG file contents.
 	 *
+	 * Until `wp_get_icon()` and the WordPress icon library handle resizing,
+	 * the SVG file has no width/height (viewBox only). Set 20×20 here so the
+	 * admin menu data URI and the admin bar match current wp-admin CSS (20px).
+	 *
 	 * @since 4.0
 	 *
 	 * @return string SVG markup, or an empty string if the file cannot be read.
@@ -63,6 +69,17 @@ final class Polylang_Pictogram {
 	private static function get_markup(): string {
 		$svg = file_get_contents( self::FILE_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 
-		return is_string( $svg ) ? $svg : '';
+		if ( ! is_string( $svg ) || '' === $svg ) {
+			return '';
+		}
+
+		$processor = new WP_HTML_Tag_Processor( $svg );
+
+		if ( $processor->next_tag( 'svg' ) ) {
+			$processor->set_attribute( 'width', '20' );
+			$processor->set_attribute( 'height', '20' );
+		}
+
+		return $processor->get_updated_html();
 	}
 }
