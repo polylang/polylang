@@ -47,7 +47,7 @@
     "css-loader": "^7.1.5",
     "css-minimizer-webpack-plugin": "^8.0.0",
     "eslint": "^9.39.5",
-    "glob": "^15.0.0",
+    "glob": "^15.0.14",
     "mini-css-extract-plugin": "^2.10.1",
     "npm-package-json-lint": "^11.0.0",
     "postcss": "^8.5.34",
