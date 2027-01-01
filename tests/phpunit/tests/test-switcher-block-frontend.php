@@ -184,7 +184,7 @@ class Switcher_Block_Frontend_Test extends PLL_UnitTestCase {
 				),
 				'expected' => 'navigation-language-switcher-dropdown-on-click' . $suffix_69 . '.html',
 			),
-			'Display as dropdown with submenu visibility on click'   => array(
+			'Display as dropdown with submenu visibility on click' => array(
 				'options'          => array( 'layout' => 'dropdown' ),
 				'context'          => array(
 					'submenuVisibility' => 'click',
