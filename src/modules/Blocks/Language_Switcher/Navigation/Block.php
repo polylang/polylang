@@ -63,9 +63,98 @@ class Block extends Abstract_Block {
 		add_action( 'rest_api_init', array( $this, 'register_switcher_menu_item_options_meta_rest_field' ) );
 		add_filter( 'render_block_core/navigation-link', array( $this, 'render_custom_attributes' ), 10, 3 );
 		add_filter( 'render_block_core/navigation-submenu', array( $this, 'render_custom_attributes' ), 10, 3 );
+		add_filter( 'render_block_core/navigation', array( $this, 'add_navigation_submenu_interactivity' ), 10, 3 );
 		add_action( 'init', array( $this, 'register_styles' ) );
 
 		return $this;
+	}
+
+	/**
+	 * Adds WordPress navigation interactivity directives and view script when the language switcher renders a submenu.
+	 *
+	 * Core Navigation skips submenu interactivity when no `core/navigation-submenu` block is present in inner blocks.
+	 *
+	 * @since 3.9
+	 *
+	 * @param string   $block_content The block content.
+	 * @param array    $block         The full block, including name and attributes.
+	 * @param WP_Block $instance      The block instance.
+	 * @return string The updated block content.
+	 */
+	public function add_navigation_submenu_interactivity( string $block_content, array $block, WP_Block $instance ): string {
+		if ( ! str_contains( $block_content, 'wp-block-polylang-navigation-language-switcher' ) || ! str_contains( $block_content, 'has-child' ) ) {
+			return $block_content;
+		}
+
+		$attributes = is_array( $instance->attributes ) ? $instance->attributes : array();
+		if ( isset( $block['attrs'] ) && is_array( $block['attrs'] ) ) {
+			$attributes = array_merge( $block['attrs'], $attributes );
+		}
+
+		$open_on_click      = 'click' === $this->get_submenu_visibility( $attributes );
+		$show_submenu_icon  = ! empty( $attributes['showSubmenuIcon'] );
+		$is_responsive_menu = isset( $attributes['overlayMenu'] ) && 'never' !== $attributes['overlayMenu'];
+
+		if ( ! $open_on_click && ! $show_submenu_icon && ! $is_responsive_menu ) {
+			return $block_content;
+		}
+
+		$tags                         = new WP_HTML_Tag_Processor( $block_content );
+		$needs_submenu_interactivity = false;
+
+		while (
+			$tags->next_tag(
+				array(
+					'tag_name'   => 'li',
+					'class_name' => 'has-child',
+				)
+			)
+		) {
+			if (
+				$tags->has_class( 'wp-block-polylang-navigation-language-switcher' ) &&
+				null === $tags->get_attribute( 'data-wp-interactive' )
+			) {
+				$needs_submenu_interactivity = true;
+				break;
+			}
+		}
+
+		if ( ! $needs_submenu_interactivity ) {
+			return $block_content;
+		}
+
+		if ( function_exists( 'wp_enqueue_script_module' ) ) {
+			wp_enqueue_script_module( '@wordpress/block-library/navigation/view' );
+		}
+
+		if ( function_exists( 'block_core_navigation_add_directives_to_submenu' ) ) {
+			$updated_content = block_core_navigation_add_directives_to_submenu( new WP_HTML_Tag_Processor( $block_content ), $attributes );
+			if ( is_string( $updated_content ) ) {
+				return $updated_content;
+			}
+		}
+
+		return $block_content;
+	}
+
+	/**
+	 * Resolves submenu visibility while honoring the deprecated `openSubmenusOnClick` flag.
+	 *
+	 * @since 3.9
+	 *
+	 * @param array $attributes Block attributes or context.
+	 * @return string Submenu visibility mode.
+	 */
+	private function get_submenu_visibility( array $attributes ): string {
+		if ( ! empty( $attributes['openSubmenusOnClick'] ) ) {
+			return 'click';
+		}
+
+		if ( isset( $attributes['submenuVisibility'] ) && is_string( $attributes['submenuVisibility'] ) ) {
+			return $attributes['submenuVisibility'];
+		}
+
+		return 'hover';
 	}
 
 	/**
@@ -202,8 +291,10 @@ class Block extends Abstract_Block {
 		$content_tags = new WP_HTML_Tag_Processor( $block_content );
 
 		if ( 'core/navigation-submenu' === $instance->name ) {
-			// If `openSubmenusOnClick`, the submenu is rendered as a button, so there are no `<a>` to process.
-			if ( empty( $instance->context['openSubmenusOnClick'] ) && $content_tags->next_tag( array( 'tag_name' => 'a' ) ) ) {
+			$submenu_visibility = $this->get_submenu_visibility( $instance->context );
+
+			// If submenu opens on click, the submenu is rendered as a button, so there are no `<a>` to process.
+			if ( 'click' !== $submenu_visibility && $content_tags->next_tag( array( 'tag_name' => 'a' ) ) ) {
 				$content_tags->set_attribute( 'hreflang', $snapshot['locale'] );
 				$content_tags->set_attribute( 'lang', $snapshot['locale'] );
 			}

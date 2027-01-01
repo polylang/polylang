@@ -184,6 +184,14 @@ class Switcher_Block_Frontend_Test extends PLL_UnitTestCase {
 				),
 				'expected' => 'navigation-language-switcher-dropdown-on-click' . $suffix_69 . '.html',
 			),
+			'Display as dropdown with submenu visibility on click' => array(
+				'options'          => array( 'layout' => 'dropdown' ),
+				'context'          => array(
+					'submenuVisibility' => 'click',
+				),
+				'expected'         => 'navigation-language-switcher-dropdown-on-click' . $suffix_69 . '.html',
+				'core_min_version' => '7.0-alpha',
+			),
 			'Display as dropdown with font and colors'               => array(
 				'options'  => array( 'layout' => 'dropdown' ),
 				'context'  => array(
@@ -250,5 +258,56 @@ class Switcher_Block_Frontend_Test extends PLL_UnitTestCase {
 				return true;
 			}
 		);
+	}
+
+	/**
+	 * Tests that Navigation wrapper adds Interactivity API directives and script module when the language switcher has a submenu.
+	 *
+	 * @return void
+	 */
+	public function test_navigation_wrapper_adds_submenu_interactivity() {
+		$links_model       = self::$model->get_links_model();
+		$frontend          = new \PLL_Frontend( $links_model );
+		$frontend->curlang = self::$model->get_language( 'en' );
+
+		$block_handler = new \WP_Syntex\Polylang\Blocks\Language_Switcher\Navigation\Block( $frontend );
+
+		$switcher_html = '<li class="wp-block-navigation-item has-child open-on-click wp-block-polylang-navigation-language-switcher wp-block-navigation-submenu"><button aria-label="Languages submenu" class="wp-block-navigation-submenu__toggle" aria-expanded="false"><span class="wp-block-navigation-item__label">English</span></button><ul class="wp-block-navigation__submenu-container"><li><a href="/fr/">Français</a></li></ul></li>';
+		$static_block  = array(
+			'blockName' => 'core/navigation',
+			'attrs'     => array(
+				'overlayMenu'       => 'never',
+				'showSubmenuIcon'   => false,
+				'submenuVisibility' => 'hover',
+			),
+		);
+		$static_html   = '<nav class="wp-block-navigation"><ul class="wp-block-navigation__container">' . $switcher_html . '</ul></nav>';
+
+		$this->assertSame(
+			$static_html,
+			$block_handler->add_navigation_submenu_interactivity( $static_html, $static_block, new \WP_Block( $static_block ) )
+		);
+
+		$nav_html  = '<nav data-wp-interactive="core/navigation" class="wp-block-navigation"><ul class="wp-block-navigation__container">' . $switcher_html . '</ul></nav>';
+		$nav_block = array(
+			'blockName' => 'core/navigation',
+			'attrs'     => array(
+				'overlayMenu'         => 'mobile',
+				'showSubmenuIcon'     => true,
+				'openSubmenusOnClick' => true,
+				'submenuVisibility'   => 'click',
+			),
+		);
+		$rendered  = $block_handler->add_navigation_submenu_interactivity( $nav_html, $nav_block, new \WP_Block( $nav_block ) );
+
+		$this->assertStringContainsString( 'data-wp-interactive="core/navigation"', $rendered );
+		$this->assertStringContainsString( 'actions.toggleMenuOnClick"', $rendered );
+
+		if ( function_exists( 'wp_script_modules' ) && method_exists( wp_script_modules(), 'get_queue' ) ) {
+			$this->assertContains( '@wordpress/block-library/navigation/view', wp_script_modules()->get_queue() );
+			if ( function_exists( 'wp_dequeue_script_module' ) ) {
+				wp_dequeue_script_module( '@wordpress/block-library/navigation/view' );
+			}
+		}
 	}
 }
